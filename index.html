@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueBridge Ocean Buoy Dashboard</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<meta name="description" content="BlueBridge: AI-powered smart ocean wave surveillance buoy using a long-range wireless network.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* ===== Design tokens: clean light theme ===== */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --border:#e5e7eb; --border-strong:#d1d5db;
+  --text:#111827; --muted:#6b7280; --faint:#9ca3af;
+  --accent:#0f9d8a; --accent-soft:#e6f6f3; --accent-ink:#0b6b5d;
+  --ok:#16a34a; --warn:#b45309; --warn-soft:#fef3c7; --bad:#dc2626; --bad-soft:#fee2e2;
+  --radius:12px; --gap:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+
+/* ===== Header ===== */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:20px 0 18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;border-radius:9px;flex:none;display:block;object-fit:cover}
+.brand b{display:block;font-size:1.05rem;letter-spacing:-.01em}
+.brand span{display:block;font-size:.78rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+  font-size:.8rem;font-weight:500;border:1px solid var(--border);background:var(--surface);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.live .dot{background:var(--ok);animation:pulse 2s infinite}
+.pill.stale .dot{background:#f59e0b}
+.pill.off .dot{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.pill.live .dot{animation:none}}
+
+/* ===== Cards ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0}
+.card h2{margin:0 0 10px;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.value{font-size:1.75rem;font-weight:650;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.value small{font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.value.sm{font-size:1.25rem}
+.note{font-size:.8rem;color:var(--muted);margin-top:8px}
+.bad{color:var(--bad)} .warn{color:var(--warn)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:.9rem}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--muted)}
+.row b{font-weight:600;text-align:right}
+.tag{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.04em}
+.tag.exp{background:var(--warn-soft);color:var(--warn)}
+.tag.sim{background:var(--warn-soft);color:var(--warn)}
+.chip{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;
+  background:#f3f4f6;color:var(--muted)}
+.chip.calm{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.mod{background:var(--warn-soft);color:var(--warn)}
+.chip.rough{background:var(--bad-soft);color:var(--bad)}
+
+/* ===== Layout: 4 / 2 / 1 columns ===== */
+.kpis{display:grid;gap:var(--gap);grid-template-columns:repeat(4,minmax(0,1fr))}
+.main{display:grid;gap:var(--gap);margin-top:var(--gap);grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.stack{display:grid;gap:var(--gap);align-content:start}
+.full{margin-top:var(--gap)}
+@media (max-width:1023px){            /* tablet / iPad */
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .stack{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){             /* phone */
+  .wrap{padding:0 14px 36px}
+  :root{--gap:12px}
+  .kpis,.stack{grid-template-columns:minmax(0,1fr)}
+  .card{padding:16px}
+  .value{font-size:1.55rem}
+  header{padding:16px 0 14px}
+  .brand span{display:none}
+}
+
+/* ===== Map ===== */
+.mapbox{position:relative}
+#map{height:420px;border-radius:8px;overflow:hidden;background:#eef2f5;border:1px solid var(--border)}
+@media (max-width:1023px){#map{height:360px}}
+@media (max-width:639px){#map{height:280px}}
+.mapmsg{display:none;position:absolute;inset:0;z-index:500;align-items:center;justify-content:center;text-align:center;
+  background:rgba(255,255,255,.88);border-radius:8px;padding:20px;font-size:.9rem;color:var(--muted)}
+.mapmsg b{display:block;color:var(--bad);font-size:1.05rem;margin-bottom:4px}
+
+/* ===== Chart ===== */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-size:.8rem;padding:5px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer}
+.tab:hover{border-color:var(--border-strong);color:var(--text)}
+.tab.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+canvas{display:block;width:100%}
+#chart{height:240px}
+@media (max-width:639px){#chart{height:190px}}
+#fc{height:110px}
+.sim-card{border-style:dashed;border-color:#f59e0b}
+
+#err{display:none;margin-bottom:var(--gap);padding:10px 14px;border-radius:10px;border:1px solid #fca5a5;
+  background:var(--bad-soft);color:var(--bad);font-size:.85rem}
+footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-align:center;
+  font-size:.75rem;color:var(--muted);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAOvElEQVR42u2ce5BU1Z3Hz+93zr19u28/pucFM4iAGUdWQQgoJiBqYIMpEKNm4yu4rtm1ai03btZHmZi11F1jzCpKiFF3wY27PtAlSZlaSAwogiguuBQCSfABkUg5DMM8eqbffe85v/3jzrDDdPfMSF/GmXh+df+Zru7+Tp/Pefxe90JV9VKm7dMz1EOgAWgA2jQADUCbBqABaNMANABtGoAGoE0D0AC0aQAagDYNQAPQpgFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtGkAGoA2DUAD0KYBjGkT/n4d5wgAvnyVUuTZCOsSkSc99gAQsc6uJCl//nXDFFbANE3BGJNSDf7mRCI15HuGq2uIQMAIBIzh6I4WAACglAoEjB/ff0s8HiZiJzwdU6lsV1fqyJHOd3YfeP/9Q4dbOxEgGg15a6LcnH3g+zeeckotEZ3wOsikc12JVFtbYs+eA+++d6ilpZ2IolHb+2ljYAUQkRB4/XWLwpGgX995+HDHq5t2PfPshs2bd3OOoVCg3JS88usXTZ48zi/dtrbE1jf2PPPsxo0b/1dKFQ6HpJQnCQD4cpsqAEgpbdv6n22PNzbWKEWIUPFxwo/N5pdeeuO731u9f//HVVVh15XF7DdvWjFt2mSlFCL6eIy98urO73x31a5d++PxyEligL4fwkJwXy4ARkRSKqXossvOf2PrykWLzuns7BGCn2Rd8HSlVH++cPbrm390zdULOjq6S+r+ibuhAMA5IoLryprq6M/X3vflL89OJFKc4wjoco5SqlAo8Ox/3nXttQvLsf9MxAFCcCmlZZlPrbpj/PhIoeD45XQOuaCVUsTYEz/59hlnNGbSucq3uE8TAJU3pZSU0nVlOVeHc+66csKEuu/ddW2yu/MTLYJKdBFRShmN2g/c/81sttt37jjCW0o5Q0TOuRAcEcq5OpwjEV1z9Vc+11SbTvcM/5yvXFcpWrLk/FmzJyeTXf4uAjEC4+45RS2Hj9544z2OIwGBDYwzwbaD1TWx8+ZMW7L4wsbGupL+DAC4rozFwksumbdyxZpQyPYOzEEmPgAkk+kbvnl3ItHDhSjSZcFQMB6PzJ515uLF80+bckpJ/83z8QzD+NoVC3a+/SOIRBmDsQSgN9LJ5DZsfMstOAyxeCAYKcboqVUv1tTVPvzQ7X91/VfL+ZRENPeLM1eueEbJHIOhYw7HcTe9tqOro4OhUU736X//2V2x2L333HzrP1xXjgFj7AtfmIECXTcDYI89AIgQi4XzeYdzTlT0C/t2inQ6d8MN/9gwvvbii+dJqQbs9YgAANOnNYfCtuNkhGEOuYsCQDRi5/N5wzDL67JCwbnt1u/X18eXfeOSkrqMsalnTK6tjSd70gEr4NfQjegZIKWSUirFASIA0f4XgyhjEaKwbdcLEX9o+Qsl8wreK1XxSDBoSVVg5AxLVykplVJYXjdiWbWBYMPy5WsLBbfc6RKO2JGI7UqHyB3DbigwADDKXUrxkB17d9+R1iOdiFDSOQkFLS89QEx+Ql0+mG4o+uHBzgMHWkrlf4AxZocs2w4qJRlzx3ocQOUuIkKEZCrb3t7T987iU115A0TklnzDiUkDsHzeaT3S6WV2iz7FlKJeMCQ/ue6YCsSAMSzvcudy+UwmyzkwUv0HyJ8RKa+bzeay2RwiKlJ+FQxwFKYflFKRaKiururY2u/v0TLGDh9uT6WynHPqnby+ucuWZTY01DA2MJ3ujXZ7e6Kjo0cI7mO5Bkdh1iGdzs2c2VRfX6WUGnAeeuHrnj3v57NpnwMiwbPZ/NSpp552WgMRAeDxuoqIfr/vQKIrYRhijAVi/cN6jr02YGoDMMYAkWUyOUS8/bYrS23EvW7oq5u2900dHE5MdLwuFusCsELBzWfzd9x+lRBcSsV5CQds06YdjGTvR8YcAKUomUw7+QIXhFwMGDgvA0xEjY21yx++6cILZihFA5xxpRQAtLS0/frlrUE7pJRC8ADQIBiIKJVKZ9LpfJ4hFwMAHNOtqYk+8eStV1w+n2igrrcgksnMz3+x0bRCUhIA+oVg5AAEg4ELLjjHKThCWIChAUMWjYRqa2PnzG5eunRuQ0NNyTBYSmUY4uHl/9HZ3hmLV7muZCiGU+OdN/fzXYke0wgC2sd0PW7hcLCmJjpzRtMll3xxyuTxJcNgKaUQ4vEnXvjjh4c8XQThVzbC54rY29ufnDChtsKKWHEg6mUUDEO8vnXnokU3CsNkjIBxIWIMDCLaumXl9OlTKqyIldR1XVcI8dvf7T///OsKjuQcGCEXMYCAL+e/GOF09CAdFd4B61VCircvwxD73v3DVVffzgAQQSkFaDIw/NJFLK0rhPi4pe2Kr307k8lZQUspiWAAGGMyDhg0LQxeWbE4/aCUAmD/tfY3c+ctSySSgUBAKgVMIFrDLMsMR7d4ySpFAGzDhm1z5lx98GBLyA5JKYFxxKCP2dAxUBHzRjmbzU+c2JDL5qV0OSBiEMAcgfapdCY3YcI413ULhQLnHDAIaH62SpLeVL3+Ly/dtXPtP913s+MoooAwbHby07cAcPllC3ZsX7Pi0Ts5ctcRhhH2cfqPKAAi5rpyyEtKWbIRSkqFCHff/bdrX3yUQVBKNvyycIW6StEt3/rGr9Y/aYerHUdV3nHz6QAAYMPpCuGcI6JXrWXH1wU9X+jSS+evXnVHJpMZPoAKdRHBcdz582e+sOYeKV1/++TEyMx9ANaV6Fm9+hdSynIDR8TC4eC4+poZM85obp4EAAPcWQAwDOE48qorF2zY8NbTT2+srql23SEyw7lc/l//7WeZTLach0rEQiGrvi4+bfrp085qKtb1ggnHcRcumHXLt7764A/X1NbWFPeHjd44wPvzgwMfNTctZsxhDMv7cMAYhqOR+fNnPfLwHVOnTikuy3jx8EcfHf78rGVSBTkXSqmScYD32c7O7lMnL0onOxgzBtcNhe1zzz3roX+57dxzphUz8Dq1e3qSZ8+8prPTNU3LFxdg5OIAwbG2vrpQcBBx0EI6k1L9ev3mXbv2bXntp6efPmnAsCKiUmrSpMYlS8577rlXqmsmeKWBQSZHXV3cm8WD6yqltrz29sKFf/3KxlVz5pw9QBcAlJJVVdGv/8WXHln+vFU30ZdexZE+hB3HlS4QhYjsUleYsbDg0dr6ya0tqTu/81jJ/crr37906ZdIZUnlh3RLXFe6rivlELqI0dr6iek03HrbSm+dFdMkoqVLL0IupcyO2ZIkcMTgIBdg0JVGLN6w7a39Hx1qQ8QBhcne0vzZzZFYOF9IMaaGkxoDhojW4NKua8Ti43fv+XjP3j8UFyY93T+bOqV+XHU+n2RM/QmWJHsvIs4xkcge/LC1OJfgzc0JjfV1ddWOk2XM8U2XMQSWzTr7P/i4OB/u6dbXVzc21ufzWWBO5TEBjuL4iymlUumyK92yzEjEltL1sUfBU1aKUulcySSSd7BHo2Gl5AlVpMcOACImBI/F7DJOCzMMEbQCSilGkvmZkyBErIrZx6Z8cW3SDgWZImJu5bsQjtr0g9eS3tQ04Vhf1IAehULBSWeyiEik/C0chcPWmWdOKgnAe6EnlWaI5EdpfoSzoUNevQ2zpmn0JLoXLzlvXH28jEPCcrlCMpnmHImpwbeC4esGAkZXR/dFF85sbp5YKhTo7RlI9qSxt8GSxlI9QCnyLgZU/hZR5ThuPpudO2/GA/f/Tcn+OO/FQ4dajx7tMgwx5DQ8XpdK65JyCm4+mztr+udWPHoz9Q7u8QAYAYPW1o6WljbTFEQKxlZBhvcZcl7SfxCCB4PmlCkNX7n43L+7+XLbtkoCUIoAaNc776aTyVhVbMikwPG6WEoXLcucOLF+4YJZf3/LFdXVUa9EU9TIqwjxd7/ff7StIxK1lQ/jPyIAvIU88ZTxb735bN+AluxmIMsKhMPB6upI/5leLkG9bv0WBkiMyvVGeJ+NRsOvblzlSomAJd9JjKyAGYkEq6ujg+t6yv+9bgspyRj0XWNkBRiGaG6eNExfXbqy3M3vUilEeP+DP65bt9kO21ISDNqcwjk2NZ06/MR1OV2vSantaOeLL75shWylFIAxoH1o9J8Bqr8fWf7AhEFuhyNFIPDeex9PpzKxqqjrSgAx+ET0RdfryXjgB6vbWtt6eyNQjKUV4OXRKqzpu640DPHTp19a8/y6SFXMdSUAH7JGWLEucxzXNMW69a8/9uPnwtGo60rGEMD8rNwl6Q29Vw94fs2vbrrpn+1ImJRijAEEAASjk6UrpWSMTFO8/Js3ly27MxAw+4I1E4bXkzGiK6Df/YeVhsFeIsA7D73GhUwm9+CDqx/84VPCEN7dYQDC61Egn4SP1+11n6SUjzz6zH33Pe5KZZqG6u3J8Kc3wmcApikAoLix8gRCtv4/r6ur55e/fG3lY8/t2rk3HI0xxogUY5xzG0AQkWF4utxf3VQqs27964/9ZM2bW3eEwlHTNJSSwDjykC/7j++Pq6EjRxJe9higopmYy+V7kunOzu7d77y3fcfeN7e98+GBg9wwY/G460rGCJhAbiNafY3j3e3t3V4HUSWWzxd6kumurp7f7v1g+9t7t23b/d6+/cBFLB6XUvWNvo0YGl0P6zhmoVAAAIgc6XZTBYkq15WFgpPN5qWTZwxMy7KsAJF3YwwiGMjt/nMwGAwgYp+urKQ7MZ8v5HJ5t5BnjBkBKxgMEDGlpFeTRrQRA6PuaSn9fwBjjMiRblclAP7/LmoE6iuBAUMAAzCAGBjgPiiliKBPV1aWrUJE8BynvkdnIYCBYAIGAPiofmSZ50cTEUKI/CgY9Xo6wBE5gAAonUvwdn8igRCqBEC/aANYLwwBwAHESfIYxclpv+XII37fNMb6WsoH0UXk4ZHUHc25IDg5hcxRq6sfW8n0c0O1aQAagDYNQAPQpgFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtGkAGoA2DUAD0KYBaADaNAANQJsGoAFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtI2Y/R9JCSsWecbb9QAAAABJRU5ErkJggg==" alt="BlueBridge logo" width="36" height="36">
+      <div>
+        <b>BlueBridge</b>
+        <span>AI-Powered Smart Ocean Wave Surveillance Buoy</span>
+      </div>
+    </div>
+    <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+  </header>
+
+  <div id="err"></div>
+
+  <!-- Key numbers -->
+  <section class="kpis" aria-label="Key readings">
+    <div class="card">
+      <h2>Motion level <span class="tag exp">EXPERIMENTAL</span></h2>
+      <div class="value"><span id="motion">--</span> <small>mg</small></div>
+      <span id="riskChip" class="chip">NO DATA</span>
+      <div class="note">Std. deviation of acceleration. Not a wave height.</div>
+    </div>
+    <div class="card">
+      <h2>Position</h2>
+      <div id="gpsMain" class="value sm">--</div>
+      <div id="gpsSub" class="note">Waiting for data…</div>
+    </div>
+    <div class="card">
+      <h2>Battery</h2>
+      <div id="batt" class="value">--</div>
+      <div id="battSub" class="note"></div>
+    </div>
+    <div class="card">
+      <h2>LoRa signal</h2>
+      <div class="value"><span id="rssiBig">--</span> <small>dBm</small></div>
+      <div id="snrSub" class="note">SNR --</div>
+    </div>
+  </section>
+
+  <!-- Map + details -->
+  <section class="main">
+    <div class="card">
+      <h2>Map</h2>
+      <div class="mapbox">
+        <div id="map"></div>
+        <div id="mapMsg" class="mapmsg"><div><b>NO GPS FIX</b>The buoy has not reported a valid position yet.</div></div>
+      </div>
+      <div id="mapSub" class="note"></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Tilt &amp; vibration</h2>
+        <div class="row"><span>Roll</span><b id="roll">--</b></div>
+        <div class="row"><span>Pitch</span><b id="pitch">--</b></div>
+        <div class="row"><span>Peak-to-peak accel</span><b id="p2p">--</b></div>
+        <div class="row"><span>Chip temperature</span><b id="temp">--</b></div>
+        <div class="note">Chip temperature is the electronics, not sea water.</div>
+      </div>
+      <div class="card">
+        <h2>Link details</h2>
+        <div class="row"><span>RSSI</span><b id="rssi">--</b></div>
+        <div class="row"><span>SNR</span><b id="snr">--</b></div>
+        <div class="row"><span>Lost packets</span><b id="lost">--</b></div>
+        <div class="row"><span>Packet #</span><b id="seq">--</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section class="card full">
+    <h2>History</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-k="acc_std_mg">Motion (mg)</button>
+      <button class="tab" data-k="rssi_dbm">RSSI (dBm)</button>
+      <button class="tab" data-k="snr_db">SNR (dB)</button>
+      <button class="tab" data-k="batt_v">Battery (V)</button>
+    </div>
+    <canvas id="chart"></canvas>
+    <div id="chartSub" class="note"></div>
+  </section>
+
+  <!-- AI forecast: simulation only -->
+  <section class="card full sim-card">
+    <h2>AI wave forecast <span class="tag sim">SIMULATION</span></h2>
+    <canvas id="fc"></canvas>
+    <div class="note">
+      A made-up curve showing where the future forecast will appear. The AI model has not been built or tested yet.
+      It is <b>not</b> a prediction and must not be used for any safety decision.
+    </div>
+  </section>
+
+  <footer>
+    Motion labels use demo thresholds on an uncalibrated sensor. They are <b>not</b> an official warning.<br>
+    Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics · KAVISARA<br>
+    © 2026 BlueBridge : TVET Smart Idea2Innovation
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============================================================
+   SETTINGS - edit these two lines only.
+   The publishable key (sb_publishable_...) is meant for browsers.
+   NEVER put the secret key (sb_secret_...) in this file.
+   ============================================================ */
+const SUPABASE_URL = "https://cvuqckessfvpytpdlfdc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QN1Azw6EmhqH685T-P6JPw_Ys63lm_4";
+
+const POLL_MS   = 5000;   // ask Supabase for new rows every 5 s
+const HISTORY_N = 200;    // number of rows to load
+const STALE_S   = 60;     // older than this = STALE
+const OFFLINE_S = 600;    // older than this = OFFLINE
+
+/* Demo thresholds on acc_std_mg. NOT calibrated, NOT a real warning. */
+const MOTION_MODERATE = 60;
+const MOTION_ROUGH    = 150;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const isNum = v => typeof v === "number" && isFinite(v);
+const fmt = (v, d = 1, unit = "") => isNum(v) ? v.toFixed(d) + unit : "--";
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+let rows = [];                 // oldest -> newest
+let metric = "acc_std_mg";
+
+/* ---------- Supabase fetch ---------- */
+async function fetchRows(){
+  if (SUPABASE_KEY.indexOf("PASTE_") === 0)
+    throw new Error("Set SUPABASE_KEY at the top of the script (publishable key).");
+  const url = SUPABASE_URL + "/rest/v1/readings?select=*&order=pc_time_utc.desc&limit=" + HISTORY_N;
+  const headers = { apikey: SUPABASE_KEY };
+  // legacy JWT-style keys also need Authorization; new sb_publishable_ keys must not send it
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  const res = await fetch(url, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("Unexpected response");
+  return data.reverse();
+}
+
+/* ---------- render ---------- */
+function setStatus(cls, text){
+  $("status").className = "pill " + cls;
+  $("statusText").textContent = text;
+}
+function riskOf(std){
+  if (std < MOTION_MODERATE) return ["LOW MOTION", "calm"];
+  if (std < MOTION_ROUGH)    return ["MODERATE MOTION", "mod"];
+  return ["HIGH MOTION", "rough"];
+}
+
+function render(){
+  const last = rows[rows.length - 1];
+  if (!last){ setStatus("off", "No data yet"); return; }
+
+  const age = (Date.now() - new Date(last.pc_time_utc).getTime()) / 1000;
+  const when = new Date(last.pc_time_utc).toLocaleTimeString();
+  if (age > OFFLINE_S)    setStatus("off",   "Offline · last " + when);
+  else if (age > STALE_S) setStatus("stale", "Stale · last " + when);
+  else                    setStatus("live",  "Live · " + when);
+
+  // motion + label (only when IMU data is valid)
+  const imuOk = last.imu_valid === true && isNum(last.acc_std_mg);
+  $("motion").textContent = imuOk ? last.acc_std_mg.toFixed(0) : "--";
+  const rc = $("riskChip");
+  if (imuOk){ const [t, c] = riskOf(last.acc_std_mg); rc.textContent = t; rc.className = "chip " + c; }
+  else { rc.textContent = "NO IMU DATA"; rc.className = "chip"; }
+
+  // GPS: never show a fallback position
+  const gpsOk = last.gps_valid === true && isNum(last.lat) && isNum(last.lon);
+  if (gpsOk){
+    $("gpsMain").className = "value sm";
+    $("gpsMain").textContent = last.lat.toFixed(6) + ", " + last.lon.toFixed(6);
+    $("gpsSub").textContent = "Satellites " + (last.satellites ?? "--") + " · " +
+      fmt(last.speed_kmh, 1, " km/h") + " · altitude " + fmt(last.alt_m, 0, " m") + " (±10 m)";
+  } else {
+    $("gpsMain").className = "value sm bad";
+    $("gpsMain").textContent = "NO GPS FIX";
+    $("gpsSub").textContent = "Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).";
+  }
+
+  // tilt
+  $("roll").textContent  = imuOk ? fmt(last.roll_deg, 1, "°") : "--";
+  $("pitch").textContent = imuOk ? fmt(last.pitch_deg, 1, "°") : "--";
+  $("p2p").textContent   = imuOk ? fmt(last.acc_p2p_mg, 0, " mg") : "--";
+  $("temp").textContent  = fmt(last.temp_c, 1, " °C");
+
+  // battery: absent is not 0 %
+  if (last.batt_valid === true && isNum(last.batt_pct)){
+    $("batt").className = "value";
+    $("batt").textContent = last.batt_pct + " %";
+    $("battSub").textContent = fmt(last.batt_v, 2, " V");
+  } else {
+    $("batt").className = "value sm warn";
+    $("batt").textContent = "NO BATTERY";
+    $("battSub").textContent = "Not detected (USB / external power).";
+  }
+
+  // link
+  $("rssiBig").textContent = isNum(last.rssi_dbm) ? last.rssi_dbm.toFixed(0) : "--";
+  $("snrSub").textContent  = "SNR " + fmt(last.snr_db, 1, " dB") + " · lost " + (isNum(last.lost_total) ? last.lost_total : "--");
+  $("rssi").textContent = fmt(last.rssi_dbm, 0, " dBm");
+  $("snr").textContent  = fmt(last.snr_db, 1, " dB");
+  $("lost").textContent = isNum(last.lost_total) ? String(last.lost_total) : "--";
+  $("seq").textContent  = isNum(last.seq) ? String(last.seq) : "--";
+
+  updateMap(gpsOk);
+  drawChart();
+}
+
+/* ---------- map ---------- */
+let map, marker, trail, mapCentered = false;
+function initMap(){
+  if (typeof L === "undefined"){ $("mapSub").textContent = "Map library could not load."; return; }
+  map = L.map("map");
+  // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
+  map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
+  // Esri street map tiles: no API key, and they also work when this file is opened by double-click
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, attribution: "Tiles © Esri"
+  }).addTo(map);
+  trail = L.polyline([], { color: "#0f9d8a", weight: 3, opacity: .85 }).addTo(map);
+}
+function updateMap(gpsOk){
+  if (!map) return;
+  const pts = rows.filter(r => r.gps_valid === true && isNum(r.lat) && isNum(r.lon)).map(r => [r.lat, r.lon]);
+  trail.setLatLngs(pts);
+  $("mapMsg").style.display = pts.length ? "none" : "flex";
+  if (!pts.length){
+    if (marker){ map.removeLayer(marker); marker = null; }
+    $("mapSub").textContent = "";
+    return;
+  }
+  const p = pts[pts.length - 1];
+  if (!marker) marker = L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
+  else marker.setLatLng(p);
+  if (!mapCentered){ map.setView(p, 16); mapCentered = true; }
+  $("mapSub").textContent = gpsOk
+    ? "Latest real GPS fix."
+    : "Last real GPS fix. The buoy currently has NO fix, so this position may be old.";
+}
+
+/* ---------- history chart (plain canvas) ---------- */
+function prep(cv){
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function drawChart(){
+  const { g, w, h } = prep($("chart"));
+  const pts = rows.map(r => ({ t: new Date(r.pc_time_utc).getTime(), v: r[metric] })).filter(p => isNum(p.v));
+  const padL = 42, padR = 8, padT = 8, padB = 22;
+  g.font = "11px Inter,system-ui,sans-serif"; g.fillStyle = cssVar("--muted"); g.strokeStyle = "#eef0f2"; g.lineWidth = 1;
+  if (pts.length < 2){
+    g.fillText("Not enough data for this metric yet.", padL, h / 2);
+    $("chartSub").textContent = ""; return;
+  }
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (hi - lo < 1e-6){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const X = t => padL + (t - t0) / Math.max(t1 - t0, 1) * (w - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+  for (let i = 0; i <= 4; i++){
+    const v = lo + (hi - lo) * i / 4, y = Y(v);
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+    g.fillText(v.toFixed(hi - lo < 10 ? 1 : 0), 2, y + 4);
+  }
+  g.fillText(new Date(t0).toLocaleTimeString(), padL, h - 6);
+  const tl = new Date(t1).toLocaleTimeString();
+  g.fillText(tl, w - padR - g.measureText(tl).width, h - 6);
+  // area + line
+  const acc = cssVar("--accent");
+  g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
+  g.lineTo(X(t1), h - padB); g.lineTo(X(t0), h - padB); g.closePath();
+  g.fillStyle = "rgba(15,157,138,.10)"; g.fill();
+  g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
+  g.stroke();
+  $("chartSub").textContent = pts.length + " readings. Motion is an uncalibrated indicator, not wave height.";
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); metric = b.dataset.k; drawChart();
+});
+
+/* ---------- AI forecast: SIMULATION ONLY ---------- */
+function drawForecast(){
+  const { g, w, h } = prep($("fc"));
+  g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath();
+  for (let x = 0; x <= w; x += 4){
+    const y = h / 2 + 8 + Math.sin(x / w * 6.28 * 1.5) * h * 0.25;
+    x ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#b45309"; g.font = "600 12px Inter,system-ui,sans-serif";
+  g.fillText("SIMULATION - not real data", 4, 14);
+}
+
+/* ---------- polling ---------- */
+async function tick(){
+  try {
+    rows = await fetchRows();
+    $("err").style.display = "none";
+    render();
+  } catch (e){
+    $("err").style.display = "block";
+    $("err").textContent = "Cannot load data: " + e.message;
+    setStatus("off", "No connection");
+  }
+}
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); drawForecast(); if (map) map.invalidateSize(); }, 120); });
+initMap(); drawForecast(); tick();
+setInterval(tick, POLL_MS);
+setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale label fresh
+</script>
+</body>
+</html>
