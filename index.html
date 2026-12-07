@@ -221,7 +221,7 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
    NEVER put the secret key (sb_secret_...) in this file.
    ============================================================ */
 const SUPABASE_URL = "https://cvuqckessfvpytpdlfdc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_QN1Azw6EmhqH685T-P6JPw_Ys63lm_4";
+const SUPABASE_KEY = "PASTE_YOUR_sb_publishable_KEY_HERE";
 
 const POLL_MS   = 5000;   // ask Supabase for new rows every 5 s
 const HISTORY_N = 200;    // number of rows to load
@@ -327,7 +327,7 @@ function render(){
 }
 
 /* ---------- map ---------- */
-let map, marker, trail, mapCentered = false;
+let map, marker, mapCentered = false;
 function initMap(){
   if (typeof L === "undefined"){ $("mapSub").textContent = "Map library could not load."; return; }
   map = L.map("map");
@@ -337,12 +337,10 @@ function initMap(){
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Tiles © Esri"
   }).addTo(map);
-  trail = L.polyline([], { color: "#0f9d8a", weight: 3, opacity: .85 }).addTo(map);
 }
 function updateMap(gpsOk){
   if (!map) return;
   const pts = rows.filter(r => r.gps_valid === true && isNum(r.lat) && isNum(r.lon)).map(r => [r.lat, r.lon]);
-  trail.setLatLngs(pts);
   $("mapMsg").style.display = pts.length ? "none" : "flex";
   if (!pts.length){
     if (marker){ map.removeLayer(marker); marker = null; }
