@@ -67,7 +67,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .chip.rough{background:var(--bad-soft);color:var(--bad)}
 
 /* ===== Layout: 4 / 2 / 1 columns ===== */
-.kpis{display:grid;gap:var(--gap);grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis{display:grid;gap:var(--gap);grid-template-columns:repeat(5,minmax(0,1fr))}
 .main{display:grid;gap:var(--gap);margin-top:var(--gap);grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 .stack{display:grid;gap:var(--gap);align-content:start}
 .full{margin-top:var(--gap)}
@@ -131,6 +131,12 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
   <!-- Key numbers -->
   <section class="kpis" aria-label="Key readings">
     <div class="card">
+      <h2>Wave height (Hs)</h2>
+      <div class="value"><span id="hs">--</span> <small>m</small></div>
+      <span id="waveChip" class="chip">NO DATA</span>
+      <div id="waveSub" class="note">Waiting for wave data…</div>
+    </div>
+    <div class="card">
       <h2>Motion level <span class="tag exp">EXPERIMENTAL</span></h2>
       <div class="value"><span id="motion">--</span> <small>mg</small></div>
       <span id="riskChip" class="chip">NO DATA</span>
@@ -187,7 +193,9 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
   <section class="card full">
     <h2>History</h2>
     <div class="tabs" id="tabs">
-      <button class="tab on" data-k="acc_std_mg">Motion (mg)</button>
+      <button class="tab on" data-k="hs_m">Wave height (m)</button>
+      <button class="tab" data-k="tp_s">Wave period (s)</button>
+      <button class="tab" data-k="acc_std_mg">Motion (mg)</button>
       <button class="tab" data-k="rssi_dbm">RSSI (dBm)</button>
       <button class="tab" data-k="snr_db">SNR (dB)</button>
       <button class="tab" data-k="batt_v">Battery (V)</button>
@@ -239,7 +247,7 @@ const fmt = (v, d = 1, unit = "") => isNum(v) ? v.toFixed(d) + unit : "--";
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 let rows = [];                 // oldest -> newest
-let metric = "acc_std_mg";
+let metric = "hs_m";
 
 /* ---------- Supabase fetch ---------- */
 async function fetchRows(){
@@ -295,6 +303,21 @@ function render(){
     $("gpsMain").className = "value sm bad";
     $("gpsMain").textContent = "NO GPS FIX";
     $("gpsSub").textContent = "Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).";
+  }
+
+  // wave height: shown only when the buoy reports a valid result (never invented)
+  const waveOk = isNum(last.hs_m) && last.wave_status === "OK";
+  $("hs").textContent = waveOk ? last.hs_m.toFixed(2) : "--";
+  const wc = $("waveChip");
+  if (!last.wave_status && (!("hs_m" in last) || last.hs_m === null)){
+    wc.textContent = "NO WAVE DATA"; wc.className = "chip";
+    $("waveSub").textContent = "The buoy has not sent wave results yet.";
+  } else if (waveOk){
+    wc.textContent = "OK"; wc.className = "chip calm";
+    $("waveSub").textContent = "Peak period " + fmt(last.tp_s, 1, " s") + ".";
+  } else {
+    wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
+    $("waveSub").textContent = "Reading not reliable right now (" + (last.wave_status || "unknown") + ").";
   }
 
   // tilt
@@ -395,7 +418,7 @@ function drawChart(){
   g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
   pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
   g.stroke();
-  $("chartSub").textContent = pts.length + " readings. Motion is an uncalibrated indicator, not wave height.";
+  $("chartSub").textContent = pts.length + " readings." + (metric === "acc_std_mg" ? " Motion level is a vibration indicator, not wave height." : "");
 }
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
