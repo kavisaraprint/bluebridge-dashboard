@@ -151,8 +151,9 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
       <div id="gpsMain" class="value sm">--</div>
       <div id="gpsSub" class="note">Waiting for data…</div>
     </div>
-    <div class="card">
+    <div class="card" style="position:relative">
       <h2>Battery</h2>
+      <div id="battV" style="position:absolute;top:14px;right:16px;font-size:.72rem;color:var(--muted)"></div>
       <div id="batt" class="value">--</div>
       <div id="battSub" class="note"></div>
     </div>
@@ -345,15 +346,17 @@ function render(){
   $("p2p").textContent   = imuOk ? fmt(last.acc_p2p_mg, 0, " mg") : "--";
   $("temp").textContent  = fmt(last.temp_c, 1, " °C");
 
-  // battery: absent is not 0 %
-  if (last.batt_valid === true && isNum(last.batt_pct)){
-    $("batt").className = "value";
-    $("batt").textContent = last.batt_pct + " %";
-    $("battSub").textContent = fmt(last.batt_v, 2, " V");
+  // power source: the buoy reads the 3.3 V supply of its battery board (not the charge level of the cells)
+  if (last.batt_valid === true && isNum(last.batt_v)){
+    $("batt").className = "value sm";
+    $("batt").textContent = "RUNNING ON BATTERY";
+    $("battV").textContent = last.batt_v.toFixed(2) + " V";
+    $("battSub").textContent = "Powered by the battery board. Charge level is not measured.";
   } else {
     $("batt").className = "value sm warn";
-    $("batt").textContent = "NOT MEASURED";
-    $("battSub").textContent = "The buoy runs from a regulated 3.3 V battery board, so the charge level is not reported.";
+    $("batt").textContent = "NO BATTERY DATA";
+    $("battV").textContent = "";
+    $("battSub").textContent = "The buoy did not report the battery supply.";
   }
 
   // link
