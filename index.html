@@ -60,6 +60,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .tag{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.04em}
 .tag.exp{background:var(--warn-soft);color:var(--warn)}
 .tag.sim{background:var(--warn-soft);color:var(--warn)}
+.tag.ai{background:var(--accent-soft);color:var(--accent-ink)}
 .chip{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;
   background:#f3f4f6;color:var(--muted)}
 .chip.calm{background:var(--accent-soft);color:var(--accent-ink)}
@@ -105,7 +106,9 @@ canvas{display:block;width:100%}
 #chart{height:240px}
 @media (max-width:639px){#chart{height:190px}}
 #fc{height:110px}
-.sim-card{border-style:dashed;border-color:#f59e0b}
+.fcgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.tile{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .lab{font-size:.78rem;color:var(--muted);margin-bottom:4px}
 
 #err{display:none;margin-bottom:var(--gap);padding:10px 14px;border-radius:10px;border:1px solid #fca5a5;
   background:var(--bad-soft);color:var(--bad);font-size:.85rem}
@@ -204,13 +207,26 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
     <div id="chartSub" class="note"></div>
   </section>
 
-  <!-- AI forecast: simulation only -->
-  <section class="card full sim-card">
-    <h2>AI wave forecast <span class="tag sim">SIMULATION</span></h2>
+  <!-- AI forecast (reads the forecasts table) -->
+  <section class="card full">
+    <h2>AI wave forecast <span id="fcModel" class="tag ai">--</span></h2>
+    <div class="fcgrid">
+      <div class="tile">
+        <div class="lab">Wave height in 1 hour</div>
+        <div class="value"><span id="fc1">--</span> <small>m</small></div>
+        <div id="fc1t" class="note"></div>
+      </div>
+      <div class="tile">
+        <div class="lab">Wave height in 3 hours</div>
+        <div class="value"><span id="fc3">--</span> <small>m</small></div>
+        <div id="fc3t" class="note"></div>
+      </div>
+    </div>
     <canvas id="fc"></canvas>
+    <div id="fcSub" class="note">Loading forecast…</div>
     <div class="note">
-      A made-up curve showing where the future forecast will appear. The AI model has not been built or tested yet.
-      It is <b>not</b> a prediction and must not be used for any safety decision.
+      Short-term estimate of significant wave height from the buoy's recent wave height and period only (no wind data).
+      The model was trained on NOAA NDBC station 51001 data. Updated every hour. Not an official warning.
     </div>
   </section>
 
@@ -229,7 +245,7 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
    NEVER put the secret key (sb_secret_...) in this file.
    ============================================================ */
 const SUPABASE_URL = "https://cvuqckessfvpytpdlfdc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_QN1Azw6EmhqH685T-P6JPw_Ys63lm_4";
+const SUPABASE_KEY = "PASTE_YOUR_sb_publishable_KEY_HERE";
 
 const POLL_MS   = 5000;   // ask Supabase for new rows every 5 s
 const HISTORY_N = 200;    // number of rows to load
@@ -317,7 +333,9 @@ function render(){
     $("waveSub").textContent = "Peak period " + fmt(last.tp_s, 1, " s") + ".";
   } else {
     wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
-    $("waveSub").textContent = "Reading not reliable right now (" + (last.wave_status || "unknown") + ").";
+    $("waveSub").textContent = last.wave_status === "SETTLING"
+      ? "Movement just ended: waiting for the reading to settle."
+      : "Reading not reliable right now (" + (last.wave_status || "unknown") + ").";
   }
 
   // tilt
@@ -426,17 +444,93 @@ $("tabs").addEventListener("click", e => {
   b.classList.add("on"); metric = b.dataset.k; drawChart();
 });
 
-/* ---------- AI forecast: SIMULATION ONLY ---------- */
-function drawForecast(){
-  const { g, w, h } = prep($("fc"));
-  g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath();
-  for (let x = 0; x <= w; x += 4){
-    const y = h / 2 + 8 + Math.sin(x / w * 6.28 * 1.5) * h * 0.25;
-    x ? g.lineTo(x, y) : g.moveTo(x, y);
+/* ---------- AI forecast (from the forecasts table) ---------- */
+const FORECAST_POLL_MS = 60000;   // forecasts change once per hour; ask every minute
+const FORECAST_STALE_H = 2.5;     // older than this = hide the numbers
+let fcRows = [], fcError = null;
+
+async function fetchForecasts(){
+  const url = SUPABASE_URL + "/rest/v1/forecasts?select=issued_utc,horizon_h,hs_forecast_m,model_version,created_at" +
+              "&order=issued_utc.desc,created_at.desc,horizon_h.asc&limit=12";
+  const headers = { apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  const res = await fetch(url, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("unexpected response");
+  return data;
+}
+function latestForecast(list){
+  if (!list.length) return null;
+  const t = list[0].issued_utc;
+  const set = list.filter(r => r.issued_utc === t);
+  return { issued: t, created: set[0].created_at, model: set[0].model_version,
+           h1: set.find(r => r.horizon_h === 1), h3: set.find(r => r.horizon_h === 3) };
+}
+const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function hourRange(issued, h){
+  const s = new Date(issued).getTime() + (h - 1) * 3600e3;
+  return hhmm(s) + "–" + hhmm(s + 3600e3);
+}
+function renderForecast(){
+  const f = latestForecast(fcRows);
+  let fresh = null, msg;
+  if (fcError){ msg = "Forecast could not be loaded (" + fcError + ")."; }
+  else if (!f){ msg = "No forecast yet. A forecast needs about 7 hours of valid wave readings from the buoy and is then updated every hour."; }
+  else {
+    const ageH = (Date.now() - new Date(f.created).getTime()) / 3600e3;
+    if (ageH > FORECAST_STALE_H){ msg = "The last forecast is " + ageH.toFixed(1) + " hours old, so it is hidden. Waiting for a new one."; }
+    else { fresh = f; msg = "Updated " + Math.max(0, Math.round(ageH * 60)) + " min ago."; }
   }
-  g.stroke(); g.setLineDash([]);
-  g.fillStyle = "#b45309"; g.font = "600 12px Inter,system-ui,sans-serif";
-  g.fillText("SIMULATION - not real data", 4, 14);
+  $("fcModel").textContent = fresh ? fresh.model : "--";
+  const put = (valId, timeId, rec, h) => {
+    const ok = fresh && rec && isNum(rec.hs_forecast_m);
+    $(valId).textContent = ok ? rec.hs_forecast_m.toFixed(2) : "--";
+    $(timeId).textContent = ok ? "For the hour " + hourRange(fresh.issued, h) : "";
+  };
+  put("fc1", "fc1t", fresh && fresh.h1, 1);
+  put("fc3", "fc3t", fresh && fresh.h3, 3);
+  $("fcSub").textContent = msg;
+  drawForecast(fresh);
+}
+function drawForecast(fresh){
+  const { g, w, h } = prep($("fc"));
+  g.font = "11px Inter,system-ui,sans-serif"; g.fillStyle = cssVar("--muted"); g.strokeStyle = "#eef0f2"; g.lineWidth = 1;
+  const last = rows[rows.length - 1];
+  const nowOk = last && isNum(last.hs_m) && last.wave_status === "OK" &&
+                (Date.now() - new Date(last.pc_time_utc).getTime()) < 1800e3;
+  const pts = [];
+  if (nowOk) pts.push({ x: 0, v: last.hs_m, label: "now" });
+  if (fresh && fresh.h1 && isNum(fresh.h1.hs_forecast_m)) pts.push({ x: 1, v: fresh.h1.hs_forecast_m, label: "+1 h" });
+  if (fresh && fresh.h3 && isNum(fresh.h3.hs_forecast_m)) pts.push({ x: 3, v: fresh.h3.hs_forecast_m, label: "+3 h" });
+  const padL = 42, padR = 30, padT = 14, padB = 22;
+  if (pts.length < 1){ g.fillText("No forecast to show yet.", padL, h / 2); return; }
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (hi - lo < 0.5){ const m = (hi + lo) / 2; lo = m - 0.25; hi = m + 0.25; }
+  const pad = (hi - lo) * 0.15; lo = Math.max(0, lo - pad); hi += pad;
+  const X = x => padL + x / 3 * (w - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+  for (let i = 0; i <= 2; i++){
+    const v = lo + (hi - lo) * i / 2, y = Y(v);
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+    g.fillText(v.toFixed(2), 2, y + 4);
+  }
+  const acc = cssVar("--accent");
+  g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.v)) : g.moveTo(X(p.x), Y(p.v)));
+  g.stroke();
+  pts.forEach(p => {
+    g.fillStyle = p.label === "now" ? "#9ca3af" : acc;
+    g.beginPath(); g.arc(X(p.x), Y(p.v), 5, 0, 6.2832); g.fill();
+    g.fillStyle = cssVar("--muted");
+    const tx = X(p.x);
+    g.fillText(p.label, Math.min(tx - 10, w - padR - 10), h - 6);
+  });
+}
+async function tickForecast(){
+  try { fcRows = await fetchForecasts(); fcError = null; }
+  catch (e){ fcError = e.message; }
+  renderForecast();
 }
 
 /* ---------- polling ---------- */
@@ -451,9 +545,10 @@ async function tick(){
     setStatus("off", "No connection");
   }
 }
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); drawForecast(); if (map) map.invalidateSize(); }, 120); });
-initMap(); drawForecast(); tick();
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); renderForecast(); if (map) map.invalidateSize(); }, 120); });
+initMap(); tick(); tickForecast();
 setInterval(tick, POLL_MS);
+setInterval(tickForecast, FORECAST_POLL_MS);
 setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale label fresh
 </script>
 </body>
