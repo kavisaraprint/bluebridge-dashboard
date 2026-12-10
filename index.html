@@ -352,8 +352,8 @@ function render(){
     $("battSub").textContent = fmt(last.batt_v, 2, " V");
   } else {
     $("batt").className = "value sm warn";
-    $("batt").textContent = "NO BATTERY";
-    $("battSub").textContent = "Not detected (USB / external power).";
+    $("batt").textContent = "NOT MEASURED";
+    $("battSub").textContent = "The buoy runs from a regulated 3.3 V battery board, so the charge level is not reported.";
   }
 
   // link
