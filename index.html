@@ -138,6 +138,7 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
       <div class="value"><span id="hs">--</span> <small>m</small></div>
       <span id="waveChip" class="chip">NO DATA</span>
       <div id="waveSub" class="note">Waiting for wave data…</div>
+      <div id="okSince" class="note"></div>
     </div>
     <div class="card">
       <h2>Motion level <span class="tag exp">EXPERIMENTAL</span></h2>
@@ -365,6 +366,7 @@ function render(){
 
   updateMap(gpsOk);
   drawChart();
+  renderOkSince();
 }
 
 /* ---------- map ---------- */
@@ -443,6 +445,57 @@ $("tabs").addEventListener("click", e => {
   document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
   b.classList.add("on"); metric = b.dataset.k; drawChart();
 });
+
+/* ---------- how long the wave status has been OK ---------- */
+const OK_GAP_S = 120;        // a hole in the data longer than this ends the streak
+const OK_PAGE = 1000;        // rows per request (Supabase returns at most 1000)
+const OK_MAX_PAGES = 5;      // look back about 14 h at one packet per 10 s
+const FORECAST_NEED_H = 7;   // hours of OK readings the AI forecast needs
+let okStart = null, okCapped = false;
+
+async function fetchOkStreak(){
+  const headers = { apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  let start = null, prevT = null;
+  for (let page = 0; page < OK_MAX_PAGES; page++){
+    const url = SUPABASE_URL + "/rest/v1/readings?select=pc_time_utc,wave_status,hs_m&order=pc_time_utc.desc&limit=" +
+                OK_PAGE + "&offset=" + (page * OK_PAGE);
+    const res = await fetch(url, { headers, cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("unexpected response");
+    for (const r of data){
+      const t = new Date(r.pc_time_utc).getTime();
+      const ok = r.wave_status === "OK" && isNum(r.hs_m);
+      if (!ok) return { start, capped: false };
+      if (prevT !== null && prevT - t > OK_GAP_S * 1000) return { start, capped: false };
+      start = t; prevT = t;
+    }
+    if (data.length < OK_PAGE) return { start, capped: false };
+  }
+  return { start, capped: true };
+}
+async function tickOk(){
+  try { const r = await fetchOkStreak(); okStart = r.start; okCapped = r.capped; }
+  catch (e){ /* keep the previous value; the main error banner covers connection problems */ }
+  renderOkSince();
+}
+function fmtDur(ms){
+  const m = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(m / 60);
+  return h > 0 ? h + " h " + (m % 60) + " min" : m + " min";
+}
+function renderOkSince(){
+  const el = $("okSince");
+  const last = rows[rows.length - 1];
+  if (!last || (Date.now() - new Date(last.pc_time_utc).getTime()) / 1000 > OFFLINE_S){ el.textContent = ""; return; }
+  const nowOk = last.wave_status === "OK" && isNum(last.hs_m);
+  if (!nowOk || okStart === null){ el.textContent = "Wave status is not OK right now."; return; }
+  const dur = Date.now() - okStart;
+  const need = FORECAST_NEED_H * 3600e3;
+  el.textContent = "OK for " + fmtDur(dur) + (okCapped ? "+" : "") + (dur >= need
+    ? " · enough data for the AI forecast"
+    : " · the AI forecast needs about " + FORECAST_NEED_H + " h");
+}
 
 /* ---------- AI forecast (from the forecasts table) ---------- */
 const FORECAST_POLL_MS = 60000;   // forecasts change once per hour; ask every minute
@@ -546,9 +599,10 @@ async function tick(){
   }
 }
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); renderForecast(); if (map) map.invalidateSize(); }, 120); });
-initMap(); tick(); tickForecast();
+initMap(); tick(); tickForecast(); tickOk();
 setInterval(tick, POLL_MS);
 setInterval(tickForecast, FORECAST_POLL_MS);
+setInterval(tickOk, 60000);
 setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale label fresh
 </script>
 </body>
