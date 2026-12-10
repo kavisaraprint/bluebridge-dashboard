@@ -126,7 +126,13 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
         <span>AI-Powered Smart Ocean Wave Surveillance Buoy</span>
       </div>
     </div>
-    <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+      <span id="batt" title="Battery board supply" style="display:none;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap">
+        <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="0.75" y="0.75" width="17.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="19" y="3.5" width="2.2" height="5" rx="0.8" fill="currentColor"/><rect x="3" y="3" width="13" height="6" rx="1" fill="currentColor"/></svg>
+        <span id="battV"></span>
+      </span>
+    </div>
   </header>
 
   <div id="err"></div>
@@ -150,12 +156,6 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
       <h2>Position</h2>
       <div id="gpsMain" class="value sm">--</div>
       <div id="gpsSub" class="note">Waiting for data…</div>
-    </div>
-    <div class="card" style="position:relative">
-      <h2>Battery</h2>
-      <div id="battV" style="position:absolute;top:14px;right:16px;font-size:.72rem;color:var(--muted)"></div>
-      <div id="batt" class="value">--</div>
-      <div id="battSub" class="note"></div>
     </div>
     <div class="card">
       <h2>LoRa signal</h2>
@@ -346,17 +346,12 @@ function render(){
   $("p2p").textContent   = imuOk ? fmt(last.acc_p2p_mg, 0, " mg") : "--";
   $("temp").textContent  = fmt(last.temp_c, 1, " °C");
 
-  // power source: the buoy reads the 3.3 V supply of its battery board (not the charge level of the cells)
+  // power source: small battery symbol next to the status pill (voltage of the battery board's 3.3 V supply)
   if (last.batt_valid === true && isNum(last.batt_v)){
-    $("batt").className = "value sm";
-    $("batt").textContent = "RUNNING ON BATTERY";
     $("battV").textContent = last.batt_v.toFixed(2) + " V";
-    $("battSub").textContent = "Powered by the battery board. Charge level is not measured.";
+    $("batt").style.display = "inline-flex";
   } else {
-    $("batt").className = "value sm warn";
-    $("batt").textContent = "NO BATTERY DATA";
-    $("battV").textContent = "";
-    $("battSub").textContent = "The buoy did not report the battery supply.";
+    $("batt").style.display = "none";
   }
 
   // link
