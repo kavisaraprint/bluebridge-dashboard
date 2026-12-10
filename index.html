@@ -162,6 +162,12 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
       <div class="value"><span id="rssiBig">--</span> <small>dBm</small></div>
       <div id="snrSub" class="note">SNR --</div>
     </div>
+    <div class="card">
+      <h2>Sea condition</h2>
+      <div id="seaLevel" class="value sm">--</div>
+      <span id="seaChip" class="chip">NO DATA</span>
+      <div id="seaSub" class="note">Based on the measured wave height (Hs).</div>
+    </div>
   </section>
 
   <!-- Map + details -->
@@ -255,6 +261,8 @@ const STALE_S   = 60;     // older than this = STALE
 const OFFLINE_S = 600;    // older than this = OFFLINE
 
 /* Demo thresholds on acc_std_mg. NOT calibrated, NOT a real warning. */
+const SEA_MODERATE_M = 1.25;   // WMO sea state scale: below 1.25 m = calm to slight
+const SEA_ROUGH_M    = 2.5;    // 2.5 m and above = rough or higher
 const MOTION_MODERATE = 60;
 const MOTION_ROUGH    = 150;
 
@@ -338,6 +346,24 @@ function render(){
     $("waveSub").textContent = last.wave_status === "SETTLING"
       ? "Movement just ended: waiting for the reading to settle."
       : "Reading not reliable right now (" + (last.wave_status || "unknown") + ").";
+  }
+
+  // sea condition: from the measured Hs only (WMO sea state scale), never from a guess
+  const sc = $("seaChip");
+  if (waveOk){
+    const hsv = last.hs_m;
+    let lvl, cls, note;
+    if (hsv < SEA_MODERATE_M){ lvl = "CALM"; cls = "calm"; note = "Low risk · waves below 1.25 m (calm to slight)."; }
+    else if (hsv < SEA_ROUGH_M){ lvl = "MODERATE"; cls = "mod"; note = "Medium risk · waves 1.25–2.5 m."; }
+    else { lvl = "ROUGH"; cls = "rough"; note = "High risk · waves 2.5 m or more."; }
+    $("seaLevel").textContent = lvl;
+    sc.textContent = cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK");
+    sc.className = "chip " + cls;
+    $("seaSub").textContent = note + " Not an official warning.";
+  } else {
+    $("seaLevel").textContent = "--";
+    sc.textContent = "NO DATA"; sc.className = "chip";
+    $("seaSub").textContent = "Shown only when the buoy reports a valid wave height.";
   }
 
   // tilt
