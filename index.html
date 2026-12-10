@@ -128,9 +128,9 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-
     </div>
     <div style="display:flex;align-items:center;gap:12px">
       <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
-      <span id="batt" title="Battery board supply" style="display:none;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap">
+      <span id="batt" title="Battery board supply" style="display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap">
         <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="0.75" y="0.75" width="17.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="19" y="3.5" width="2.2" height="5" rx="0.8" fill="currentColor"/><rect x="3" y="3" width="13" height="6" rx="1" fill="currentColor"/></svg>
-        <span id="battV"></span>
+        <span id="battV">-- V</span>
       </span>
     </div>
   </header>
@@ -349,9 +349,8 @@ function render(){
   // power source: small battery symbol next to the status pill (voltage of the battery board's 3.3 V supply)
   if (last.batt_valid === true && isNum(last.batt_v)){
     $("battV").textContent = last.batt_v.toFixed(2) + " V";
-    $("batt").style.display = "inline-flex";
   } else {
-    $("batt").style.display = "none";
+    $("battV").textContent = "-- V";
   }
 
   // link
