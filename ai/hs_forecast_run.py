@@ -31,18 +31,29 @@ def headers(key):
     return h
 
 
+PAGE_ROWS = 1000   # Supabase returns at most 1000 rows per request, whatever "limit" says
+
+
 def fetch_readings(cfg, hours):
+    """All OK readings of the last `hours` hours, oldest first. Read page by page because of the 1000-row cap."""
     since = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    query = urllib.parse.urlencode({
-        "select": "pc_time_utc,hs_m,tp_s,wave_status",
-        "wave_status": "eq.OK",
-        "pc_time_utc": "gte." + since,
-        "order": "pc_time_utc.asc",
-        "limit": "20000",
-    })
-    req = urllib.request.Request(cfg["url"] + "/rest/v1/readings?" + query, headers=headers(cfg["key"]))
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    rows, offset = [], 0
+    while True:
+        query = urllib.parse.urlencode({
+            "select": "pc_time_utc,hs_m,tp_s,wave_status",
+            "wave_status": "eq.OK",
+            "pc_time_utc": "gte." + since,
+            "order": "pc_time_utc.asc",
+            "limit": str(PAGE_ROWS),
+            "offset": str(offset),
+        })
+        req = urllib.request.Request(cfg["url"] + "/rest/v1/readings?" + query, headers=headers(cfg["key"]))
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page = json.loads(resp.read().decode("utf-8"))
+        rows.extend(page)
+        if len(page) < PAGE_ROWS or offset >= 50 * PAGE_ROWS:   # last page (or a safety stop)
+            return rows
+        offset += PAGE_ROWS
 
 
 def latest_features(hourly):
