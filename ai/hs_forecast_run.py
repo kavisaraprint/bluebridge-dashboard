@@ -56,14 +56,31 @@ def fetch_readings(cfg, hours):
         offset += PAGE_ROWS
 
 
+FULL_HISTORY_H = 6   # from this many hours of data the result equals the full model (measured on NOAA data)
+
+
 def latest_features(hourly):
+    """Features for the newest hour, plus how many hours of data stand behind them.
+
+    Full mode (as before): the whole 7 h window is usable (gaps of up to 3 h are filled).
+    Limited mode: otherwise use only the newest unbroken run of hours and copy its oldest hour backwards.
+    No data in the current hour means no forecast at all."""
     window = hourly.iloc[-F.WINDOW_HOURS:]
-    if len(window) < F.WINDOW_HOURS or window["hs"].notna().sum() < F.MIN_VALID_HOURS:
-        return None
-    window = window.interpolate(limit=F.MAX_GAP_H, limit_area="inside")
-    feats = F.build_features(window)
-    row = feats.iloc[[-1]]
-    return None if row.isna().any(axis=None) else row
+    if len(window) < F.WINDOW_HOURS or pd.isna(window["hs"].iloc[-1]) or pd.isna(window["tp"].iloc[-1]):
+        return None, 0
+    filled = window.interpolate(limit=F.MAX_GAP_H, limit_area="inside")
+    if window["hs"].notna().sum() >= F.MIN_VALID_HOURS and not filled.isna().any(axis=None):
+        return F.build_features(filled).iloc[[-1]], F.WINDOW_HOURS
+    ok = (window["hs"].notna() & window["tp"].notna()).tolist()
+    run = 0
+    for v in reversed(ok):
+        if not v:
+            break
+        run += 1
+    limited = window.copy()
+    limited.iloc[:len(limited) - run] = window.iloc[len(limited) - run].values   # older hours: copy the oldest real hour
+    row = F.build_features(limited).iloc[[-1]]
+    return (None if row.isna().any(axis=None) else row), run
 
 
 def forecast(rows, model_dir=".", now=None):
@@ -76,7 +93,7 @@ def forecast(rows, model_dir=".", now=None):
     now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
     end = now.floor("1h")
     hourly = hourly.reindex(pd.date_range(end=end, periods=F.WINDOW_HOURS, freq="1h"))
-    row = latest_features(hourly)
+    row, history_h = latest_features(hourly)
     if row is None:
         return []
     issued = hourly.index[-1] + pd.Timedelta(hours=1)
@@ -90,16 +107,29 @@ def forecast(rows, model_dir=".", now=None):
             "horizon_h": h,
             "hs_forecast_m": round(max(value, 0.0), 3),
             "model_version": bundle["version"],
+            "history_hours": history_h,
         })
     return out
 
 
-def save_forecasts(cfg, items):
+def _post(cfg, items):
     body = json.dumps(items).encode("utf-8")
     req = urllib.request.Request(cfg["url"] + "/rest/v1/forecasts", data=body,
                                  headers=headers(cfg["key"]), method="POST")
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.status
+
+
+def save_forecasts(cfg, items):
+    try:
+        return _post(cfg, items)
+    except urllib.error.HTTPError as err:
+        text = err.read().decode("utf-8", errors="replace")
+        if err.code == 400 and "history_hours" in text:
+            print("column history_hours is missing in table forecasts: run add_history_hours.sql; saving without it")
+            return _post(cfg, [{k: v for k, v in it.items() if k != "history_hours"} for it in items])
+        print("HTTP", err.code, text[:500])
+        raise
 
 
 def main():
