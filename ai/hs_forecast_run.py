@@ -55,10 +55,16 @@ def latest_features(hourly):
     return None if row.isna().any(axis=None) else row
 
 
-def forecast(rows, model_dir="."):
+def forecast(rows, model_dir=".", now=None):
     hourly = F.hourly_from_readings(rows)
     if hourly.empty:
         return []
+    # Anchor the window to the CLOCK, not to the last reading: the newest slot is the current hour, so old data
+    # (for example a buoy that has been off for hours) can never be passed off as a current forecast. The older
+    # slots come from the stored history, so a power cycle of the buoy does not restart anything.
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
+    end = now.floor("1h")
+    hourly = hourly.reindex(pd.date_range(end=end, periods=F.WINDOW_HOURS, freq="1h"))
     row = latest_features(hourly)
     if row is None:
         return []
