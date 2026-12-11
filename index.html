@@ -543,15 +543,18 @@ $("tabs").addEventListener("click", e => {
 
 /* ---------- AI forecast (from the forecasts table) ---------- */
 const FORECAST_POLL_MS = 60000;   // forecasts change once per hour; ask every minute
+const FORECAST_FULL_H = 6;        // hours of data from which the forecast has full accuracy
 const FORECAST_STALE_H = 2.5;     // older than this = still shown, but the age line turns amber
 let fcRows = [], fcError = null;
 
 async function fetchForecasts(){
-  const url = SUPABASE_URL + "/rest/v1/forecasts?select=issued_utc,horizon_h,hs_forecast_m,model_version,created_at" +
-              "&order=issued_utc.desc,created_at.desc,horizon_h.asc&limit=12";
+  const base = SUPABASE_URL + "/rest/v1/forecasts?select=issued_utc,horizon_h,hs_forecast_m,model_version,created_at";
+  const tail = "&order=issued_utc.desc,created_at.desc,horizon_h.asc&limit=12";
   const headers = { apikey: SUPABASE_KEY };
   if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
-  const res = await fetch(url, { headers, cache: "no-store" });
+  // history_hours may not exist yet (table not updated): then ask again without it
+  let res = await fetch(base + ",history_hours" + tail, { headers, cache: "no-store" });
+  if (res.status === 400) res = await fetch(base + tail, { headers, cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const data = await res.json();
   if (!Array.isArray(data)) throw new Error("unexpected response");
@@ -561,7 +564,7 @@ function latestForecast(list){
   if (!list.length) return null;
   const t = list[0].issued_utc;
   const set = list.filter(r => r.issued_utc === t);
-  return { issued: t, created: set[0].created_at, model: set[0].model_version,
+  return { issued: t, created: set[0].created_at, model: set[0].model_version, hist: set[0].history_hours,
            h1: set.find(r => r.horizon_h === 1), h3: set.find(r => r.horizon_h === 3) };
 }
 const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -586,6 +589,12 @@ function renderForecast(){
     old = ageMs / 3600e3 > FORECAST_STALE_H;
     show = f;
     msg = "Updated " + ageText(ageMs) + (old ? " · waiting for a new forecast." : ".");
+    // limited accuracy: only the newest hours of data were available (e.g. the system was off)
+    if (isNum(f.hist) && f.hist < FORECAST_FULL_H){
+      const left = FORECAST_FULL_H - f.hist;
+      msg += " Limited accuracy: only " + f.hist + " h of data so far. Keep the system running about " + left +
+             " more hour" + (left > 1 ? "s" : "") + " for full accuracy.";
+    }
   }
   $("fcModel").textContent = show ? String(show.model).replace(/-v\d+$/i, "") : "--";   // show "hs-gbr", not the version
   const put = (valId, timeId, rec, h) => {
