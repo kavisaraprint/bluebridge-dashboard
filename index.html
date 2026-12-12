@@ -461,14 +461,21 @@ function initMap(){
   map = L.map("map");
   // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
   map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
-  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, CARTO Dark Matter in dark mode.
+  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, Esri Dark Gray Canvas in dark mode.
   // Neither needs an API key, and both also work when this file is opened by double-click.
   const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Tiles © Esri"
   });
-  const dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap contributors © CARTO"
-  });
+  // Dark mode: Esri "Dark Gray Canvas" (same Esri server as the light map, no API key) plus its label layer.
+  // These tiles stop at zoom 16, so closer zooms stretch the zoom-16 tiles instead of going blank.
+  const dark = L.layerGroup([
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri"
+    }),
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19, maxNativeZoom: 16
+    })
+  ]);
   const setBase = () => {
     const wantDark = document.documentElement.getAttribute("data-theme") === "dark";
     const add = wantDark ? dark : light, drop = wantDark ? light : dark;
