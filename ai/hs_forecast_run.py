@@ -84,6 +84,8 @@ def latest_features(hourly):
 
 
 def forecast(rows, model_dir=".", now=None):
+    if not rows:
+        return []   # no OK readings at all in the fetched window (for example the buoy is off): no forecast
     hourly = F.hourly_from_readings(rows)
     if hourly.empty:
         return []
@@ -137,7 +139,7 @@ def main():
     try:
         items = forecast(fetch_readings(cfg, F.WINDOW_HOURS + 2))
         if not items:
-            print("not enough valid data")
+            print("no forecast: no valid readings in the current hour (buoy off or not sending)")
             return
         print(save_forecasts(cfg, items), items)
     except urllib.error.HTTPError as err:
