@@ -168,8 +168,7 @@ html[data-theme="dark"] .themebtn .moon{opacity:0;transform:rotate(70deg) scale(
 .main{animation-delay:.38s}.full{animation-delay:.44s}
 .kpis .card{transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease,border-color .3s ease}
 .kpis .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);border-color:var(--border-strong)}
-.leaflet-tile-pane{transition:filter .35s ease}
-html[data-theme="dark"] .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%)}
+.leaflet-tile-pane{transition:opacity .35s ease}
 html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s ease,border-color .4s ease !important}
 @media (prefers-reduced-motion:reduce){
   .hero h1,.hero p,.kpis .card,.main,.full{animation:none}
@@ -462,10 +461,22 @@ function initMap(){
   map = L.map("map");
   // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
   map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
-  // Esri street map tiles: no API key, and they also work when this file is opened by double-click
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, CARTO Dark Matter in dark mode.
+  // Neither needs an API key, and both also work when this file is opened by double-click.
+  const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Tiles © Esri"
-  }).addTo(map);
+  });
+  const dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap contributors © CARTO"
+  });
+  const setBase = () => {
+    const wantDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const add = wantDark ? dark : light, drop = wantDark ? light : dark;
+    if (map.hasLayer(drop)) map.removeLayer(drop);
+    if (!map.hasLayer(add)) add.addTo(map);
+  };
+  setBase();
+  window.addEventListener("bb-theme", setBase);
 }
 function updateMap(gpsOk){
   if (!map) return;
