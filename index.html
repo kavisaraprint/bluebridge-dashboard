@@ -125,6 +125,9 @@ canvas{display:block;width:100%}
 #chart{height:240px}
 @media (max-width:639px){#chart{height:190px}}
 #fc{height:110px}
+[hidden]{display:none!important}
+.wxgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.wxgrid .tile .value{font-size:1.35rem}
 .fcgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
 .tile{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .tile .lab{font-size:.78rem;color:var(--muted);margin-bottom:4px}
@@ -267,6 +270,20 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
         <div class="row"><span>Packet #</span><b id="seq">--</b></div>
       </div>
     </div>
+  </section>
+
+  <!-- Weather at the buoy position (shown only while the buoy has a real GPS fix) -->
+  <section id="wxCard" class="card full" hidden>
+    <h2>Weather at the buoy</h2>
+    <div class="wxgrid">
+      <div class="tile"><div class="lab">Conditions</div><div class="value" id="wxCond">--</div><div id="wxCloud" class="note"></div></div>
+      <div class="tile"><div class="lab">Air temperature</div><div class="value"><span id="wxTemp">--</span> <small>°C</small></div><div id="wxFeels" class="note"></div></div>
+      <div class="tile"><div class="lab">Wind</div><div class="value"><span id="wxWind">--</span> <small>km/h</small></div><div id="wxWindSub" class="note"></div></div>
+      <div class="tile"><div class="lab">Rain</div><div class="value"><span id="wxRain">--</span> <small>mm</small></div><div class="note">In the last hour</div></div>
+      <div class="tile"><div class="lab">Humidity</div><div class="value"><span id="wxHum">--</span> <small>%</small></div></div>
+      <div class="tile"><div class="lab">Pressure</div><div class="value"><span id="wxPres">--</span> <small>hPa</small></div></div>
+    </div>
+    <div id="wxNote" class="note"></div>
   </section>
 
   <!-- History -->
@@ -451,6 +468,7 @@ function render(){
   $("seq").textContent  = isNum(last.seq) ? String(last.seq) : "--";
 
   updateMap(gpsOk);
+  updateWeather(gpsOk, last);
   drawChart();
 }
 
@@ -461,29 +479,14 @@ function initMap(){
   map = L.map("map");
   // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
   map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
-  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, Esri satellite imagery in dark mode.
-  // Neither needs an API key, and both also work when this file is opened by double-click.
-  const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 19, attribution: "Tiles © Esri"
-  });
-  // Dark mode: Esri satellite imagery plus a place-name label layer (same Esri server as the light map, no API key).
-  // Tiles are requested up to zoom 18; closer zooms stretch the zoom-18 tiles instead of going blank.
-  const dark = L.layerGroup([
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19, maxNativeZoom: 18, attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics"
-    }),
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19, maxNativeZoom: 18
-    })
-  ]);
-  const setBase = () => {
-    const wantDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const add = wantDark ? dark : light, drop = wantDark ? light : dark;
-    if (map.hasLayer(drop)) map.removeLayer(drop);
-    if (!map.hasLayer(add)) add.addTo(map);
-  };
-  setBase();
-  window.addEventListener("bb-theme", setBase);
+  // Esri satellite imagery plus a place-name label layer, in both light and dark mode (same Esri server as before,
+  // no API key). Tiles are requested up to zoom 18; closer zooms stretch the zoom-18 tiles instead of going blank.
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, maxNativeZoom: 18, attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics"
+  }).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, maxNativeZoom: 18
+  }).addTo(map);
 }
 function updateMap(gpsOk){
   if (!map) return;
@@ -501,6 +504,65 @@ function updateMap(gpsOk){
   $("mapSub").textContent = gpsOk
     ? "Latest real GPS fix."
     : "Last real GPS fix. The buoy currently has NO fix, so this position may be old.";
+}
+
+/* ---------- weather at the buoy position (Open-Meteo model data; hidden without a real GPS fix) ---------- */
+const WX_REFRESH_MS = 10 * 60 * 1000;   // ask again at most every 10 minutes
+const WX_MOVE_DEG = 0.02;               // or when the buoy moved about 2 km
+const WX_MAX_AGE_MS = 30 * 60 * 1000;   // hide the card if the data could not be refreshed for 30 minutes
+const WX_CODES = {
+  0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
+  51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
+  61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain",
+  71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+  80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers",
+  95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail"
+};
+let wxPos = null, wxAt = 0, wxOkAt = 0, wxBusy = false;
+function compass(deg){
+  if (!isNum(deg)) return "";
+  return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg / 22.5) % 16];
+}
+function renderWeather(c, lat, lon){
+  const n = (v, d) => isNum(v) ? v.toFixed(d) : "--";
+  $("wxCond").textContent  = WX_CODES[c.weather_code] || "--";
+  $("wxCloud").textContent = isNum(c.cloud_cover) ? "Cloud cover " + Math.round(c.cloud_cover) + " %" : "";
+  $("wxTemp").textContent  = n(c.temperature_2m, 1);
+  $("wxFeels").textContent = isNum(c.apparent_temperature) ? "Feels like " + c.apparent_temperature.toFixed(1) + " °C" : "";
+  $("wxWind").textContent  = n(c.wind_speed_10m, 0);
+  $("wxWindSub").textContent = (isNum(c.wind_direction_10m) ? "From " + compass(c.wind_direction_10m) : "") +
+    (isNum(c.wind_gusts_10m) ? (isNum(c.wind_direction_10m) ? " · " : "") + "gusts " + c.wind_gusts_10m.toFixed(0) + " km/h" : "");
+  $("wxRain").textContent  = n(c.precipitation, 1);
+  $("wxHum").textContent   = n(c.relative_humidity_2m, 0);
+  $("wxPres").textContent  = n(c.pressure_msl, 0);
+  const t = typeof c.time === "string" && c.time.length >= 16 ? c.time.slice(11, 16) : "";
+  $("wxNote").textContent = "Weather model data for the buoy's position (" + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
+    (t ? ", local time " + t : "") + ". Not measured by the buoy. Source: Open-Meteo.";
+}
+function updateWeather(gpsOk, last){
+  const card = $("wxCard");
+  if (!gpsOk){ card.hidden = true; wxPos = null; wxOkAt = 0; return; }     // no real fix: no weather block
+  const moved = !wxPos || Math.abs(wxPos[0] - last.lat) > WX_MOVE_DEG || Math.abs(wxPos[1] - last.lon) > WX_MOVE_DEG;
+  if (wxBusy || (!moved && Date.now() - wxAt < WX_REFRESH_MS)) return;
+  wxBusy = true;
+  const lat = last.lat, lon = last.lon;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lon.toFixed(4) +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover," +
+    "pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto";
+  fetch(url, { signal: ctl.signal })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(j => {
+      if (!j || !j.current) throw new Error("no data");
+      wxPos = [lat, lon]; wxAt = Date.now(); wxOkAt = wxAt;
+      renderWeather(j.current, lat, lon);
+      card.hidden = false;
+    })
+    .catch(() => {
+      wxAt = Date.now() - WX_REFRESH_MS + 60 * 1000;                           // try again in about a minute
+      if (!wxOkAt || Date.now() - wxOkAt > WX_MAX_AGE_MS) card.hidden = true;  // never show stale or made-up weather
+    })
+    .finally(() => { clearTimeout(timer); wxBusy = false; });
 }
 
 /* ---------- history chart (plain canvas) ---------- */
