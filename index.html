@@ -15,6 +15,11 @@
 (function(){try{var t=localStorage.getItem("bb-theme");if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
 document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a0f1c":"#111047")}catch(e){document.documentElement.setAttribute("data-theme","light")}})();
 </script>
+<script>
+/* Language: saved choice (en / th). Thai mode loads a Thai-capable font that also has Latin letters. */
+(function(){try{if(localStorage.getItem("bb-lang")==="th"){document.documentElement.lang="th";
+var l=document.createElement("link");l.rel="stylesheet";l.id="thFont";l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap";document.head.appendChild(l)}}catch(e){}})();
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <style>
@@ -179,6 +184,21 @@ table.hist .chip{margin-top:0;padding:2px 9px}
   background:var(--surface);color:var(--text);cursor:pointer}
 .morebtn:hover{border-color:var(--border-strong)}
 
+/* ===== Language button + Thai typography ===== */
+.langbtn{display:inline-flex;align-items:center;flex:none;height:34px;padding:3px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.02em}
+.langbtn:hover{border-color:var(--border-strong)}
+.langbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.langbtn span{padding:5px 9px;border-radius:999px;line-height:1;transition:background .25s ease,color .25s ease}
+html:not([lang="th"]) .langbtn [data-l="en"],html[lang="th"] .langbtn [data-l="th"]{background:var(--accent-soft);color:var(--accent-ink)}
+html[lang="th"] body{font-family:"IBM Plex Sans Thai","Noto Sans Thai",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65}
+html[lang="th"] .card h2,html[lang="th"] table.hist th,html[lang="th"] .tag,html[lang="th"] .chip{letter-spacing:0;text-transform:none}
+html[lang="th"] .card h2,html[lang="th"] table.hist th{font-size:.82rem}
+html[lang="th"] .value,html[lang="th"] .brand b,html[lang="th"] .hero h1{letter-spacing:0}
+html[lang="th"] .note{line-height:1.6}
+html[lang="th"] .chip{font-size:.8rem;font-weight:500}
+html[lang="th"] .tab,html[lang="th"] .morebtn{font-size:.88rem}
+
 /* ===== Gentle motion ===== */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .hero h1,.hero p,.kpis .card,.main,.full{animation:rise .7s cubic-bezier(.16,1,.3,1) backwards}
@@ -208,12 +228,13 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
         <b>BlueBridge</b>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 10px">
       <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
       <span id="batt" title="Battery board supply" style="display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap">
         <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="0.75" y="0.75" width="17.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="19" y="3.5" width="2.2" height="5" rx="0.8" fill="currentColor"/><rect x="3" y="3" width="13" height="6" rx="1" fill="currentColor"/></svg>
         <span id="battV">-- V</span>
       </span>
+      <button id="langBtn" class="langbtn" type="button" aria-label="Change language" title="Language / ภาษา"><span data-l="en">EN</span><span data-l="th">TH</span></button>
       <button id="histBtn" class="themebtn histbtn" type="button" aria-pressed="false" aria-label="Open history" title="History">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>
       </button>
@@ -397,6 +418,56 @@ const MOTION_ROUGH    = 150;
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
 const isNum = v => typeof v === "number" && isFinite(v);
+
+/* ---------- language (EN / TH) ---------- */
+let LANG = "en"; try { if (localStorage.getItem("bb-lang") === "th") LANG = "th"; } catch (e) {}
+const TH = {
+  "Connecting…":"กำลังเชื่อมต่อ…", "No data yet":"ยังไม่มีข้อมูล", "Live":"ออนไลน์", "Stale · last":"ข้อมูลเก่า · ล่าสุด",
+  "Offline · last":"ออฟไลน์ · ล่าสุด", "No connection":"ไม่มีการเชื่อมต่อ", "Cannot load data:":"โหลดข้อมูลไม่ได้:",
+  "Wave height (Hs)":"ความสูงคลื่น (Hs)", "Motion level":"ระดับการสั่นไหว", "Position":"ตำแหน่ง", "LoRa signal":"สัญญาณ LoRa",
+  "Sea condition":"สภาพทะเล", "NO DATA":"ไม่มีข้อมูล", "Waiting for wave data…":"รอข้อมูลคลื่น…", "Waiting for data…":"รอข้อมูล…",
+  "Std. deviation of acceleration. Not a wave height.":"ส่วนเบี่ยงเบนมาตรฐานของความเร่ง ไม่ใช่ความสูงคลื่น",
+  "Based on the measured wave height (Hs).":"ประเมินจากความสูงคลื่นที่วัดได้ (Hs)",
+  "Map":"แผนที่", "NO GPS FIX":"ยังไม่ได้ตำแหน่ง GPS", "The buoy has not reported a valid position yet.":"ทุ่นยังไม่ส่งตำแหน่งที่ถูกต้อง",
+  "Tilt & vibration":"การเอียงและการสั่น", "Roll":"เอียงซ้าย-ขวา (Roll)", "Pitch":"เอียงหน้า-หลัง (Pitch)",
+  "Peak-to-peak accel":"ความเร่งสูงสุด-ต่ำสุด", "Chip temperature":"อุณหภูมิชิป",
+  "Chip temperature is the electronics, not sea water.":"อุณหภูมิของอุปกรณ์อิเล็กทรอนิกส์ ไม่ใช่อุณหภูมิน้ำทะเล",
+  "Link details":"รายละเอียดการเชื่อมต่อ", "Lost packets":"แพ็กเก็ตที่หายไป", "Packet #":"แพ็กเก็ตที่",
+  "Weather at the buoy":"สภาพอากาศที่ทุ่น", "Conditions":"สภาพอากาศ", "Air temperature":"อุณหภูมิอากาศ", "Wind":"ลม", "Rain":"ฝน",
+  "In the last hour":"ในชั่วโมงที่ผ่านมา", "Humidity":"ความชื้น", "Pressure":"ความกดอากาศ",
+  "AI wave forecast":"AI พยากรณ์คลื่น", "Wave height in 1 hour":"ความสูงคลื่นอีก 1 ชั่วโมง", "Wave height in 3 hours":"ความสูงคลื่นอีก 3 ชั่วโมง",
+  "Loading forecast…":"กำลังโหลดพยากรณ์…",
+  "History":"ประวัติ", "Wave height (m)":"ความสูงคลื่น (ม.)", "Wave period (s)":"คาบคลื่น (วินาที)", "Motion (mg)":"การสั่นไหว (mg)", "Battery (V)":"แบตเตอรี่ (V)",
+  "Highest wave":"คลื่นสูงสุด", "Average wave":"คลื่นเฉลี่ย", "Period covered":"ช่วงเวลาที่ครอบคลุม", "Recent readings":"ข้อมูลล่าสุด",
+  "Time":"เวลา", "Wave height":"ความสูงคลื่น", "Period":"คาบคลื่น", "Wave status":"สถานะคลื่น", "Sea":"ทะเล", "Motion":"การสั่น", "Signal":"สัญญาณ", "Battery":"แบตเตอรี่",
+  "Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics":"วิทยาลัยเทคนิคพัทลุง (PTL) · แผนกวิชาอิเล็กทรอนิกส์ / เมคคาทรอนิกส์และหุ่นยนต์",
+  "LOW MOTION":"สั่นน้อย", "MODERATE MOTION":"สั่นปานกลาง", "HIGH MOTION":"สั่นมาก", "NO IMU DATA":"ไม่มีข้อมูลเซนเซอร์", "NO WAVE DATA":"ไม่มีข้อมูลคลื่น",
+  "OK":"ปกติ", "CALM":"สงบ", "MODERATE":"ปานกลาง", "ROUGH":"คลื่นแรง", "LOW RISK":"เสี่ยงต่ำ", "MEDIUM RISK":"เสี่ยงปานกลาง", "HIGH RISK":"เสี่ยงสูง",
+  "Calm":"สงบ", "Moderate":"ปานกลาง", "Rough":"คลื่นแรง",
+  "The buoy has not sent wave results yet.":"ทุ่นยังไม่ส่งผลคลื่น",
+  "Low risk · waves below 1.25 m (calm to slight).":"เสี่ยงต่ำ · คลื่นต่ำกว่า 1.25 ม. (ทะเลสงบถึงคลื่นเล็กน้อย)",
+  "Medium risk · waves 1.25–2.5 m.":"เสี่ยงปานกลาง · คลื่นสูง 1.25–2.5 ม.",
+  "High risk · waves 2.5 m or more.":"เสี่ยงสูง · คลื่นสูง 2.5 ม. ขึ้นไป",
+  "Shown only when the buoy reports a valid wave height.":"แสดงเมื่อทุ่นรายงานความสูงคลื่นที่ถูกต้องเท่านั้น",
+  "Latest real GPS fix.":"ตำแหน่ง GPS จริงล่าสุด",
+  "Last real GPS fix. The buoy currently has NO fix, so this position may be old.":"ตำแหน่ง GPS จริงล่าสุด ตอนนี้ทุ่นยังไม่มีสัญญาณ GPS ตำแหน่งนี้อาจเป็นข้อมูลเก่า",
+  "Map library could not load.":"โหลดแผนที่ไม่ได้",
+  "Waiting for the next hourly forecast.":"รอพยากรณ์รอบถัดไป (อัปเดตทุกชั่วโมง)",
+  " readings.":" รายการ", "Not enough data for this metric yet.":"ยังมีข้อมูลไม่พอสำหรับค่านี้", "No forecast to show yet.":"ยังไม่มีพยากรณ์ให้แสดง", "now":"ตอนนี้",
+  "Motion level is a vibration indicator, not wave height.":"ระดับการสั่นไหวเป็นตัวบ่งชี้การสั่น ไม่ใช่ความสูงคลื่น",
+  "No wave data":"ไม่มีข้อมูลคลื่น", "Not calibrated":"ยังไม่ได้ปรับเทียบ", "Sensor overload":"เซนเซอร์เกินพิกัด", "Shaking":"สั่นแรง",
+  "Tilt check":"ตรวจการเอียง", "Out of range":"เกินช่วงวัด", "No readings yet.":"ยังไม่มีข้อมูล",
+  "No valid wave readings yet":"ยังไม่มีค่าคลื่นที่ถูกต้อง",
+  "Clear sky":"ท้องฟ้าโปร่ง", "Mainly clear":"ท้องฟ้าโปร่งเป็นส่วนใหญ่", "Partly cloudy":"มีเมฆบางส่วน", "Overcast":"เมฆครึ้ม", "Fog":"หมอก",
+  "Light drizzle":"ฝนปรอยเล็กน้อย", "Drizzle":"ฝนปรอย", "Heavy drizzle":"ฝนปรอยหนัก", "Freezing drizzle":"ฝนปรอยเยือกแข็ง",
+  "Light rain":"ฝนเล็กน้อย", "Heavy rain":"ฝนตกหนัก", "Freezing rain":"ฝนเยือกแข็ง", "Light snow":"หิมะเล็กน้อย", "Snow":"หิมะ",
+  "Heavy snow":"หิมะหนัก", "Snow grains":"เม็ดหิมะ", "Light showers":"ฝนซู่เล็กน้อย", "Showers":"ฝนซู่", "Heavy showers":"ฝนซู่หนัก",
+  "Snow showers":"หิมะตกเป็นช่วง", "Thunderstorm":"พายุฟ้าคะนอง", "Thunderstorm with hail":"พายุฟ้าคะนองและลูกเห็บ",
+  "Open history":"เปิดหน้าประวัติ", "Back to dashboard":"กลับหน้าแดชบอร์ด",
+  "Switch to dark mode":"เปลี่ยนเป็นโหมดมืด", "Switch to light mode":"เปลี่ยนเป็นโหมดสว่าง"
+};
+const T = s => (LANG === "th" && TH[s]) || s;               // static / repeated phrases
+const X = (en, th) => LANG === "th" ? th : en;              // sentences with numbers inside
 const fmt = (v, d = 1, unit = "") => isNum(v) ? v.toFixed(d) + unit : "--";
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
@@ -431,32 +502,33 @@ function riskOf(std){
 
 function render(){
   const last = rows[rows.length - 1];
-  if (!last){ setStatus("off", "No data yet"); return; }
+  if (!last){ setStatus("off", T("No data yet")); return; }
 
   const age = (Date.now() - new Date(last.pc_time_utc).getTime()) / 1000;
   const when = new Date(last.pc_time_utc).toLocaleTimeString();
-  if (age > OFFLINE_S)    setStatus("off",   "Offline · last " + when);
-  else if (age > STALE_S) setStatus("stale", "Stale · last " + when);
-  else                    setStatus("live",  "Live · " + when);
+  if (age > OFFLINE_S)    setStatus("off",   T("Offline · last") + " " + when);
+  else if (age > STALE_S) setStatus("stale", T("Stale · last") + " " + when);
+  else                    setStatus("live",  T("Live") + " · " + when);
 
   // motion + label (only when IMU data is valid)
   const imuOk = last.imu_valid === true && isNum(last.acc_std_mg);
   $("motion").textContent = imuOk ? last.acc_std_mg.toFixed(0) : "--";
   const rc = $("riskChip");
-  if (imuOk){ const [t, c] = riskOf(last.acc_std_mg); rc.textContent = t; rc.className = "chip " + c; }
-  else { rc.textContent = "NO IMU DATA"; rc.className = "chip"; }
+  if (imuOk){ const [t, c] = riskOf(last.acc_std_mg); rc.textContent = T(t); rc.className = "chip " + c; }
+  else { rc.textContent = T("NO IMU DATA"); rc.className = "chip"; }
 
   // GPS: never show a fallback position
   const gpsOk = last.gps_valid === true && isNum(last.lat) && isNum(last.lon);
   if (gpsOk){
     $("gpsMain").className = "value sm";
     $("gpsMain").textContent = last.lat.toFixed(6) + ", " + last.lon.toFixed(6);
-    $("gpsSub").textContent = "Satellites " + (last.satellites ?? "--") + " · " +
-      fmt(last.speed_kmh, 1, " km/h") + " · altitude " + fmt(last.alt_m, 0, " m") + " (±10 m)";
+    $("gpsSub").textContent = X("Satellites ", "ดาวเทียม ") + (last.satellites ?? "--") + " · " +
+      fmt(last.speed_kmh, 1, " km/h") + " · " + X("altitude ", "ความสูง ") + fmt(last.alt_m, 0, " m") + " (±10 m)";
   } else {
     $("gpsMain").className = "value sm bad";
-    $("gpsMain").textContent = "NO GPS FIX";
-    $("gpsSub").textContent = "Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).";
+    $("gpsMain").textContent = T("NO GPS FIX");
+    $("gpsSub").textContent = X("Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).",
+      "ดาวเทียม " + (last.satellites ?? 0) + " ดวง ซ่อนตำแหน่งไว้จนกว่าจะได้ตำแหน่งจริง (ต้องอยู่กลางแจ้ง)");
   }
 
   // wave height: shown only when the buoy reports a valid result (never invented)
@@ -464,14 +536,14 @@ function render(){
   $("hs").textContent = waveOk ? last.hs_m.toFixed(2) : "--";
   const wc = $("waveChip");
   if (!last.wave_status && (!("hs_m" in last) || last.hs_m === null)){
-    wc.textContent = "NO WAVE DATA"; wc.className = "chip";
-    $("waveSub").textContent = "The buoy has not sent wave results yet.";
+    wc.textContent = T("NO WAVE DATA"); wc.className = "chip";
+    $("waveSub").textContent = T("The buoy has not sent wave results yet.");
   } else if (waveOk){
-    wc.textContent = "OK"; wc.className = "chip calm";
-    $("waveSub").textContent = "Peak period " + fmt(last.tp_s, 1, " s") + ".";
+    wc.textContent = T("OK"); wc.className = "chip calm";
+    $("waveSub").textContent = X("Peak period ", "คาบคลื่นหลัก ") + fmt(last.tp_s, 1, " s") + ".";
   } else {
     wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
-    $("waveSub").textContent = "Reading not reliable right now (" + (last.wave_status || "unknown") + ").";
+    $("waveSub").textContent = X("Reading not reliable right now (", "ค่าที่อ่านได้ยังไม่น่าเชื่อถือในขณะนี้ (") + (last.wave_status || "unknown") + ").";
   }
 
   // sea condition: from the measured Hs only (WMO sea state scale), never from a guess
@@ -482,14 +554,14 @@ function render(){
     if (hsv < SEA_MODERATE_M){ lvl = "CALM"; cls = "calm"; note = "Low risk · waves below 1.25 m (calm to slight)."; }
     else if (hsv < SEA_ROUGH_M){ lvl = "MODERATE"; cls = "mod"; note = "Medium risk · waves 1.25–2.5 m."; }
     else { lvl = "ROUGH"; cls = "rough"; note = "High risk · waves 2.5 m or more."; }
-    $("seaLevel").textContent = lvl;
-    sc.textContent = cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK");
+    $("seaLevel").textContent = T(lvl);
+    sc.textContent = T(cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK"));
     sc.className = "chip " + cls;
-    $("seaSub").textContent = note;
+    $("seaSub").textContent = T(note);
   } else {
     $("seaLevel").textContent = "--";
-    sc.textContent = "NO DATA"; sc.className = "chip";
-    $("seaSub").textContent = "Shown only when the buoy reports a valid wave height.";
+    sc.textContent = T("NO DATA"); sc.className = "chip";
+    $("seaSub").textContent = T("Shown only when the buoy reports a valid wave height.");
   }
 
   // tilt
@@ -521,7 +593,7 @@ function render(){
 /* ---------- map ---------- */
 let map, marker, mapCentered = false;
 function initMap(){
-  if (typeof L === "undefined"){ $("mapSub").textContent = "Map library could not load."; return; }
+  if (typeof L === "undefined"){ $("mapSub").textContent = T("Map library could not load."); return; }
   map = L.map("map");
   // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
   map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
@@ -548,8 +620,8 @@ function updateMap(gpsOk){
   else marker.setLatLng(p);
   if (!mapCentered){ map.setView(p, 16); mapCentered = true; }
   $("mapSub").textContent = gpsOk
-    ? "Latest real GPS fix."
-    : "Last real GPS fix. The buoy currently has NO fix, so this position may be old.";
+    ? T("Latest real GPS fix.")
+    : T("Last real GPS fix. The buoy currently has NO fix, so this position may be old.");
 }
 
 /* ---------- weather at the buoy position (Open-Meteo model data; hidden without a real GPS fix) ---------- */
@@ -564,26 +636,27 @@ const WX_CODES = {
   80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers",
   95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail"
 };
-let wxPos = null, wxAt = 0, wxOkAt = 0, wxBusy = false;
+let wxPos = null, wxAt = 0, wxOkAt = 0, wxBusy = false, wxLast = null;
 function compass(deg){
   if (!isNum(deg)) return "";
   return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg / 22.5) % 16];
 }
 function renderWeather(c, lat, lon){
   const n = (v, d) => isNum(v) ? v.toFixed(d) : "--";
-  $("wxCond").textContent  = WX_CODES[c.weather_code] || "--";
-  $("wxCloud").textContent = isNum(c.cloud_cover) ? "Cloud cover " + Math.round(c.cloud_cover) + " %" : "";
+  wxLast = [c, lat, lon];
+  $("wxCond").textContent  = WX_CODES[c.weather_code] ? T(WX_CODES[c.weather_code]) : "--";
+  $("wxCloud").textContent = isNum(c.cloud_cover) ? X("Cloud cover ", "เมฆปกคลุม ") + Math.round(c.cloud_cover) + " %" : "";
   $("wxTemp").textContent  = n(c.temperature_2m, 1);
-  $("wxFeels").textContent = isNum(c.apparent_temperature) ? "Feels like " + c.apparent_temperature.toFixed(1) + " °C" : "";
+  $("wxFeels").textContent = isNum(c.apparent_temperature) ? X("Feels like ", "รู้สึกเหมือน ") + c.apparent_temperature.toFixed(1) + " °C" : "";
   $("wxWind").textContent  = n(c.wind_speed_10m, 0);
-  $("wxWindSub").textContent = (isNum(c.wind_direction_10m) ? "From " + compass(c.wind_direction_10m) : "") +
-    (isNum(c.wind_gusts_10m) ? (isNum(c.wind_direction_10m) ? " · " : "") + "gusts " + c.wind_gusts_10m.toFixed(0) + " km/h" : "");
+  $("wxWindSub").textContent = (isNum(c.wind_direction_10m) ? X("From ", "ลมจาก ") + compass(c.wind_direction_10m) : "") +
+    (isNum(c.wind_gusts_10m) ? (isNum(c.wind_direction_10m) ? " · " : "") + X("gusts ", "กระโชก ") + c.wind_gusts_10m.toFixed(0) + " km/h" : "");
   $("wxRain").textContent  = n(c.precipitation, 1);
   $("wxHum").textContent   = n(c.relative_humidity_2m, 0);
   $("wxPres").textContent  = n(c.pressure_msl, 0);
   const t = typeof c.time === "string" && c.time.length >= 16 ? c.time.slice(11, 16) : "";
-  $("wxNote").textContent = "Weather model data for the buoy's position (" + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
-    (t ? ", local time " + t : "") + ". Not measured by the buoy. Source: Open-Meteo.";
+  $("wxNote").textContent = X("Weather model data for the buoy's position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งของทุ่น (") + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
+    (t ? X(", local time ", " เวลาท้องถิ่น ") + t : "") + X(". Not measured by the buoy. Source: Open-Meteo.", " ไม่ได้วัดโดยทุ่น แหล่งข้อมูล: Open-Meteo");
 }
 function updateWeather(gpsOk, last){
   const card = $("wxCard");
@@ -626,7 +699,7 @@ function drawChart(){
   const padL = 42, padR = 8, padT = 8, padB = 22;
   g.font = "11px Inter,system-ui,sans-serif"; g.fillStyle = cssVar("--muted"); g.strokeStyle = cssVar("--grid"); g.lineWidth = 1;
   if (pts.length < 2){
-    g.fillText("Not enough data for this metric yet.", padL, h / 2);
+    g.fillText(T("Not enough data for this metric yet."), padL, h / 2);
     $("chartSub").textContent = ""; return;
   }
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
@@ -661,7 +734,7 @@ function drawChart(){
   g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
   pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
   g.stroke();
-  $("chartSub").textContent = pts.length + " readings." + (metric === "acc_std_mg" ? " Motion level is a vibration indicator, not wave height." : "");
+  $("chartSub").textContent = pts.length + T(" readings.") + (metric === "acc_std_mg" ? " " + T("Motion level is a vibration indicator, not wave height.") : "");
 }
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
@@ -676,18 +749,18 @@ const WAVE_STATUS_TEXT = { NO_DATA: "No wave data", GYRO_NOT_STILL: "Not calibra
   TOO_VIOLENT: "Shaking", CHECK_ATTITUDE: "Tilt check", OUT_OF_RANGE: "Out of range" };
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function seaOf(hs){
-  if (hs < SEA_MODERATE_M) return ["Calm", "calm"];
-  if (hs < SEA_ROUGH_M) return ["Moderate", "mod"];
-  return ["Rough", "rough"];
+  if (hs < SEA_MODERATE_M) return [T("Calm"), "calm"];
+  if (hs < SEA_ROUGH_M) return [T("Moderate"), "mod"];
+  return [T("Rough"), "rough"];
 }
 function whenText(iso){
   const d = new Date(iso), now = new Date();
   const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " " + t;
+  return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString(LANG === "th" ? "th-TH" : [], { day: "numeric", month: "short" }) + " " + t;
 }
 function spanText(ms){
   const m = Math.round(ms / 60000);
-  return m < 90 ? m + " min" : (m / 60).toFixed(1) + " hours";
+  return m < 90 ? m + X(" min", " นาที") : (m / 60).toFixed(1) + X(" hours", " ชั่วโมง");
 }
 function renderHistory(){
   const list = rows.slice().reverse();                      // newest first
@@ -697,17 +770,17 @@ function renderHistory(){
     const top = okRows.reduce((a, b) => b.hs_m > a.hs_m ? b : a);
     const avg = okRows.reduce((a, r) => a + r.hs_m, 0) / okRows.length;
     $("hsMax").textContent = top.hs_m.toFixed(2);
-    $("hsMaxSub").textContent = "At " + whenText(top.pc_time_utc);
+    $("hsMaxSub").textContent = X("At ", "เมื่อ ") + whenText(top.pc_time_utc);
     $("hsAvg").textContent = avg.toFixed(2);
-    $("hsAvgSub").textContent = "From " + okRows.length + " valid wave readings";
+    $("hsAvgSub").textContent = X("From " + okRows.length + " valid wave readings", "จากค่าคลื่นที่ถูกต้อง " + okRows.length + " รายการ");
   } else {
     $("hsMax").textContent = $("hsAvg").textContent = "--";
-    $("hsMaxSub").textContent = ""; $("hsAvgSub").textContent = "No valid wave readings yet";
+    $("hsMaxSub").textContent = ""; $("hsAvgSub").textContent = T("No valid wave readings yet");
   }
   if (list.length){
     const t0 = new Date(list[list.length - 1].pc_time_utc).getTime(), t1 = new Date(list[0].pc_time_utc).getTime();
     $("histSpan").textContent = spanText(t1 - t0);
-    $("histSpanSub").textContent = list.length + " readings · " + whenText(list[list.length - 1].pc_time_utc) + " to " + whenText(list[0].pc_time_utc);
+    $("histSpanSub").textContent = list.length + X(" readings · ", " รายการ · ") + whenText(list[list.length - 1].pc_time_utc) + X(" to ", " ถึง ") + whenText(list[0].pc_time_utc);
   } else { $("histSpan").textContent = "--"; $("histSpanSub").textContent = ""; }
 
   // table
@@ -716,9 +789,9 @@ function renderHistory(){
   body.innerHTML = shown.map(r => {
     const ok = isNum(r.hs_m) && r.wave_status === "OK";
     let status;
-    if (ok) status = '<span class="chip calm">OK</span>';
-    else if (!r.wave_status) status = '<span class="chip">No wave data</span>';
-    else status = '<span class="chip mod">' + esc(WAVE_STATUS_TEXT[r.wave_status] || r.wave_status) + '</span>';
+    if (ok) status = '<span class="chip calm">' + T("OK") + '</span>';
+    else if (!r.wave_status) status = '<span class="chip">' + T("No wave data") + '</span>';
+    else status = '<span class="chip mod">' + esc(WAVE_STATUS_TEXT[r.wave_status] ? T(WAVE_STATUS_TEXT[r.wave_status]) : r.wave_status) + '</span>';
     let sea = '<span class="dim">--</span>';
     if (ok){ const [t, c] = seaOf(r.hs_m); sea = '<span class="chip ' + c + '">' + t + '</span>'; }
     const dash = '<span class="dim">–</span>';
@@ -732,9 +805,12 @@ function renderHistory(){
       '<td class="num">' + (r.batt_valid === true && isNum(r.batt_v) ? r.batt_v.toFixed(2) + " V" : dash) + "</td>" +
       "</tr>";
   }).join("");
-  $("histSub").textContent = list.length ? "Showing " + shown.length + " of the last " + list.length + " readings, newest first." : "No readings yet.";
+  $("histSub").textContent = list.length
+    ? X("Showing " + shown.length + " of the last " + list.length + " readings, newest first.", "แสดง " + shown.length + " จาก " + list.length + " รายการล่าสุด เรียงจากใหม่ไปเก่า")
+    : T("No readings yet.");
   $("histMore").hidden = shown.length >= list.length;
-  $("histMore").textContent = "Show " + Math.min(HIST_STEP, list.length - shown.length) + " more";
+  const nMore = Math.min(HIST_STEP, list.length - shown.length);
+  $("histMore").textContent = X("Show " + nMore + " more", "แสดงเพิ่มอีก " + nMore + " รายการ");
 }
 $("histMore").addEventListener("click", () => { histShown += HIST_STEP; renderHistory(); });
 
@@ -771,33 +847,34 @@ function hourRange(issued, h){
 }
 function ageText(ms){
   const m = Math.max(0, Math.round(ms / 60000));
-  if (m < 60) return m + " min ago";
+  if (m < 60) return X(m + " min ago", m + " นาทีที่แล้ว");
   const h = Math.floor(m / 60), r = m % 60;
-  return h + " h" + (r ? " " + r + " min" : "") + " ago";
+  return X(h + " h" + (r ? " " + r + " min" : "") + " ago", h + " ชม." + (r ? " " + r + " นาที" : "") + "ที่แล้ว");
 }
 function renderForecast(){
   const f = latestForecast(fcRows);
   let show = null, msg, old = false;
-  if (fcError){ msg = "Forecast could not be loaded (" + fcError + ")."; }
-  else if (!f){ msg = "Waiting for the next hourly forecast."; }
+  if (fcError){ msg = X("Forecast could not be loaded (", "โหลดพยากรณ์ไม่ได้ (") + fcError + ")."; }
+  else if (!f){ msg = T("Waiting for the next hourly forecast."); }
   else {
     // always show the newest forecast; the age line says how old it is
     const ageMs = Date.now() - new Date(f.created).getTime();
     old = ageMs / 3600e3 > FORECAST_STALE_H;
     show = f;
-    msg = "Updated " + ageText(ageMs) + (old ? " · waiting for a new forecast." : ".");
+    msg = X("Updated ", "อัปเดตเมื่อ ") + ageText(ageMs) + (old ? X(" · waiting for a new forecast.", " · รอพยากรณ์ใหม่") : ".");
     // limited accuracy: only the newest hours of data were available (e.g. the system was off)
     if (isNum(f.hist) && f.hist < FORECAST_FULL_H){
       const left = FORECAST_FULL_H - f.hist;
-      msg += " Limited accuracy: only " + f.hist + " h of data so far. Keep the system running about " + left +
-             " more hour" + (left > 1 ? "s" : "") + " for full accuracy.";
+      msg += X(" Limited accuracy: only " + f.hist + " h of data so far. Keep the system running about " + left +
+               " more hour" + (left > 1 ? "s" : "") + " for full accuracy.",
+               " ความแม่นยำจำกัด: ตอนนี้มีข้อมูลเพียง " + f.hist + " ชม. เปิดระบบทิ้งไว้อีกประมาณ " + left + " ชั่วโมง เพื่อให้ได้ความแม่นยำเต็มที่");
     }
   }
   $("fcModel").textContent = show ? String(show.model).replace(/-v\d+$/i, "") : "--";   // show "hs-gbr", not the version
   const put = (valId, timeId, rec, h) => {
     const ok = show && rec && isNum(rec.hs_forecast_m);
     $(valId).textContent = ok ? rec.hs_forecast_m.toFixed(2) : "--";
-    $(timeId).textContent = ok ? "For the hour " + hourRange(show.issued, h) : "";
+    $(timeId).textContent = ok ? X("For the hour ", "สำหรับช่วง ") + hourRange(show.issued, h) : "";
   };
   put("fc1", "fc1t", show && show.h1, 1);
   put("fc3", "fc3t", show && show.h3, 3);
@@ -816,7 +893,7 @@ function drawForecast(fresh, old){
   if (fresh && fresh.h1 && isNum(fresh.h1.hs_forecast_m)) pts.push({ x: 1, v: fresh.h1.hs_forecast_m, label: "+1 h" });
   if (fresh && fresh.h3 && isNum(fresh.h3.hs_forecast_m)) pts.push({ x: 3, v: fresh.h3.hs_forecast_m, label: "+3 h" });
   const padL = 42, padR = 30, padT = 14, padB = 22;
-  if (pts.length < 1){ g.fillText("No forecast to show yet.", padL, h / 2); return; }
+  if (pts.length < 1){ g.fillText(T("No forecast to show yet."), padL, h / 2); return; }
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
   if (hi - lo < 0.5){ const m = (hi + lo) / 2; lo = m - 0.25; hi = m + 0.25; }
   const pad = (hi - lo) * 0.15; lo = Math.max(0, lo - pad); hi += pad;
@@ -836,7 +913,7 @@ function drawForecast(fresh, old){
     g.beginPath(); g.arc(X(p.x), Y(p.v), 5, 0, 6.2832); g.fill();
     g.fillStyle = cssVar("--muted");
     const tx = X(p.x);
-    g.fillText(p.label, Math.min(tx - 10, w - padR - 10), h - 6);
+    g.fillText(T(p.label), Math.min(tx - 10, w - padR - 10), h - 6);
   });
 }
 async function tickForecast(){
@@ -854,8 +931,8 @@ async function tick(){
     if (!$("viewHistory").hidden) renderHistory();
   } catch (e){
     $("err").style.display = "block";
-    $("err").textContent = "Cannot load data: " + e.message;
-    setStatus("off", "No connection");
+    $("err").textContent = T("Cannot load data:") + " " + e.message;
+    setStatus("off", T("No connection"));
   }
 }
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); renderForecast(); if (map) map.invalidateSize(); }, 120); });
@@ -876,7 +953,7 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
     root.setAttribute("data-theme", t);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", META[t]);
     btn.setAttribute("aria-pressed", String(t === "dark"));
-    btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    btn.setAttribute("aria-label", T(t === "dark" ? "Switch to light mode" : "Switch to dark mode"));
     window.dispatchEvent(new CustomEvent("bb-theme", { detail: t }));
     try { if (typeof drawChart === "function") drawChart(); if (typeof renderForecast === "function") renderForecast(); } catch (e) {}
   }
@@ -901,8 +978,8 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
     const changed = hist.hidden === isHist;
     home.hidden = isHist; hist.hidden = !isHist;
     btn.setAttribute("aria-pressed", String(isHist));
-    btn.setAttribute("aria-label", isHist ? "Back to dashboard" : "Open history");
-    btn.title = isHist ? "Back to dashboard" : "History";
+    btn.setAttribute("aria-label", T(isHist ? "Back to dashboard" : "Open history"));
+    btn.title = T(isHist ? "Back to dashboard" : "History");
     try {
       if (isHist){ if (typeof renderHistory === "function") renderHistory(); if (typeof drawChart === "function") drawChart(); }
       else { if (typeof map !== "undefined" && map) map.invalidateSize(); if (typeof renderForecast === "function") renderForecast(); }
@@ -912,6 +989,63 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
   btn.addEventListener("click", () => { location.hash = location.hash === "#history" ? "" : "#history"; });
   window.addEventListener("hashchange", show);
   show();
+})();
+
+/* ===== Language switch (EN / TH): static text is swapped here, dynamic text is redrawn by its own render functions ===== */
+(function(){
+  const btn = document.getElementById("langBtn");
+  const orig = new Map();                                    // text node -> its original English text
+  const SKIP = { SCRIPT: 1, STYLE: 1, svg: 1, SVG: 1, CANVAS: 1 };
+  function swapStatic(){
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (n.parentNode && SKIP[n.parentNode.nodeName]) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes){
+      const had = orig.has(n);
+      const en = had ? orig.get(n) : n.nodeValue;
+      const key = en.trim();
+      if (!key) continue;
+      if (LANG === "th" && TH[key]){
+        if (!had) orig.set(n, en);
+        n.nodeValue = en.replace(key, TH[key]);
+      } else if (had){
+        n.nodeValue = en; orig.delete(n);
+      }
+    }
+  }
+  function loadThaiFont(){
+    if (document.getElementById("thFont")) return;
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.id = "thFont";
+    l.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap";
+    document.head.appendChild(l);
+  }
+  function labels(){
+    const theme = document.documentElement.getAttribute("data-theme") === "dark";
+    const tb = document.getElementById("themeBtn");
+    if (tb) tb.setAttribute("aria-label", T(theme ? "Switch to light mode" : "Switch to dark mode"));
+    const hist = location.hash === "#history", hb = document.getElementById("histBtn");
+    hb.setAttribute("aria-label", T(hist ? "Back to dashboard" : "Open history"));
+    hb.title = T(hist ? "Back to dashboard" : "History");
+    btn.setAttribute("aria-label", X("Change language", "เปลี่ยนภาษา"));
+  }
+  function apply(){
+    document.documentElement.lang = LANG;
+    if (LANG === "th") loadThaiFont();
+    swapStatic(); labels();
+    try {
+      if (rows.length) render();
+      renderForecast();
+      if (!document.getElementById("viewHistory").hidden) renderHistory();
+      if (wxLast && !document.getElementById("wxCard").hidden) renderWeather(wxLast[0], wxLast[1], wxLast[2]);
+      drawChart();
+    } catch (e) {}
+  }
+  btn.addEventListener("click", () => {
+    LANG = LANG === "th" ? "en" : "th";
+    try { localStorage.setItem("bb-lang", LANG); } catch (e) {}
+    apply();
+  });
+  if (LANG === "th") apply(); else labels();
 })();
 
 /* ===== Wave background (three.js, optional: the page works without it) ===== */
