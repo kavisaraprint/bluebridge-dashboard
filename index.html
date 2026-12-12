@@ -461,19 +461,19 @@ function initMap(){
   map = L.map("map");
   // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
   map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
-  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, Esri Dark Gray Canvas in dark mode.
+  // Two real basemaps, one per theme (no colour filter): Esri street map in light mode, Esri satellite imagery in dark mode.
   // Neither needs an API key, and both also work when this file is opened by double-click.
   const light = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Tiles © Esri"
   });
-  // Dark mode: Esri "Dark Gray Canvas" (same Esri server as the light map, no API key) plus its label layer.
-  // These tiles stop at zoom 16, so closer zooms stretch the zoom-16 tiles instead of going blank.
+  // Dark mode: Esri satellite imagery plus a place-name label layer (same Esri server as the light map, no API key).
+  // Tiles are requested up to zoom 18; closer zooms stretch the zoom-18 tiles instead of going blank.
   const dark = L.layerGroup([
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri"
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19, maxNativeZoom: 18, attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics"
     }),
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19, maxNativeZoom: 16
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19, maxNativeZoom: 18
     })
   ]);
   const setBase = () => {
