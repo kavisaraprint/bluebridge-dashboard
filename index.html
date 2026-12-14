@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueBridge Ocean Buoy Dashboard</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAHa0lEQVR42u2aa2wc1RWAz7n3zmPf612vY8cYilss0zaKIicxsYmTUgVVKknaFCG1EKCtiKuqP4rUn1BKJVSVhkIkAgrQPCrsNKoi0xdYqtu8TEJCEqEqCcEuAaO0QbHr2Nnn7My9pz/GXm/82F1bjlqkuZqf882eb+c87swuRmMb4bO8GHzGlyfgCXgCnoAn4Al4Ap6AJ+AJ/O+WqPA8zsurEgGRIlowSzQTXhQBIhobSylFgACzfgQCQxSCm6auaUJKWRxJhaxh6LoupFTz0hCVRK9pYss31+qGBgSAs54E2Zx15cro4ODlkZHxSCTAOVOKiIBztnlzu89nlGBzufynn44ODF4eHh4LhwNCMKUqdcDSj5SI6DgyGg1+8P4+n88omwYffvivru6+F3YctG3HNHXblqapX7ywt6oqVDaUSx9dOXDg0K+f/30mY5mmrpRaNIFIJPDuyZcTiSgRISIAOVIV5wMicM4LuX78+Lkt9z+VzeYR0TC0kyd2NjTUKEWMIQBMS7Bp7JkzA9/Y8uTYWErTRCW5xCov4qKDG7pmGFOHrmucMyJSRPm83db25eef60yl0oyxGSzT52CJKJ+3W1qadr74o1w269ouWhcqJAkiZLK5np6/2bbj3g3G2NK6REdHi6ZpQKRpmpTqgQfueXb7vgsXhmOxcPEVLMvu6enL5SxkDIAYstra+Nq1LaZpEJGua1KqTRvvXrXqtjNnLweDgbKJNF8BAsBr15Lf+/6T+VwWQBQ6S9vdLW/0vFAdjwIQEQkh1tzV/N7ZQcaqitl0OrPtBz9Pjo8C6AW2ZeWyP/5hR11dYrKTsvb2L504fp6FQ2UFFjLIOMNYLBKJ1lfXfD6eaIwnGmtq7zjef7G7uw8RpZz4yPr6JQC56UXFMFYVDkVuKWbPnL60Z2/vDNZa/BQqLCmllIxJJEK31oUWHhoamTaYACTA9K/QkVJKJYtZPfLJJyNuQbt1SwSzsosmIAQXggvBiAAIGEPHzjQ21hUaCyIMDf0bYDKiYpZzIcBliYhzdPLp22+vm4wbAFyWoIIutBABpWhkZMy2NOSKSCEiEa2/p/U73/4qETGGRGBZ9tFjZ4Xum7a1IKKR0bH0dYkcCuya9hXfffRrBVYpdejwKaH7Kplm8xNARACIRkOvvfq0dBjjOpFijNUvre7oWK5p3C1CztnOl343cPGf4WhtoQhdNuD37Xrpp1aeONfdiGtrY+s6lhuGNnlD2O49b/zjvfejsdpKRtl8BQAA/H7z4a2bZu1Rbky/2d3z48d/EY5GifRp+wfD0B988OtzsZyz/fvf7Ox8KhQJEemIN2c7TQT5vF182LbjOI5ShIhEEIkEm+74XDbDhfDNLMSSLAWC/ubmxswESzdFABF0XSs+NE0IIdztACLc/60Nb/d3rVixLJ3OusO4eJVgAWDTxvVv97/e1rYymcxUsg+f9yBDxNHR8W2dT2cyOc7R/YoYw7ol1Y88urltzQoism0nHg+/suvxtvYfFmrYHWTJZGZb58/Gxq8LzgkmOlhNTWzrQxvXrVvlsuFw4LVXfrL6rk5HKoZlWtG8txIAkLPyf3nzaC5jI9fJ3egDgHL2/bb38OFXW1uXMcaklMuXN3Wsaz5yZIBzXriCbdtv9faPX0siN8ntMoignD173urre/kr61e6bFPTrfduWHbw4MmqWExKucgpxBCj0WAkuiQevzVe3RCPN8TjDXX1TZblO3DgKE5UJBDR6lV3WtZ1RFY8iSORYCgyyVY3xOO31C79gqJQd/dhKGJbW7+oZKqYXcxBphQpJZWSRBM16jjINZFK5woDFRETiRiRDaRmsOpGFjRNpDOW223dRE0kYgA2kbypWwlVFERe5lOtq+8sZBoR5XIWkaQbm4mcWFOslGRbydbVzZOlAkSQy+UBZNlGJBbUhdDv9yFomm66QTCGpml0brtv60MbiEgILqVExIHBIbyxmSOC329aljKMKdYw9Ecevvexx+4jIs5dFgYGPp56ap5bY34C7kNGdXXVOye6SQEicy+NiOFwIBAwC0kCgNms1ffXE8GA333AdU3CoeCxI/vUjWwo5A8GfUWNDhzH6e3t1wwfqUW6AzS5AMB9gpl5juPIQgZzzn757O6PLn1cU3ubUlM0ItaVYYFz/qvte8+f+yAaq1OEpbOoUgFNE4iIJYe7EFPtcvtze595Zpc/GAEwXJbzStkXd+5/4okdgVCYyCi7m6j0vdDw8LhSavKhfvazLMu+evU/p06de73rT8eOvhsMhxBDANrIyJiuc0XE5mbzefvq8LXTp893df350N/fCYQCgocQ9bJFjJX8Uo+IwYBPUVKp9Bwvd9whJVOpdC6TQa6Hw1EAH6IBQMGgnyilVKoE6zgymczkMmlgWiRSBWAimpXshbDCvxpIqZTKE9klgnBTXwgNiClihe4xH1YAcKVY6c6zkBoQggP4K5xxEy/cJiMQggP4KsFnsosmQDSPi87GwoJx7/cBT8AT8AQ8AU/AE/AEPAFPwBPwBDyB/8/1X5OpGhBLEsgQAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#111047">
+<meta name="apple-mobile-web-app-title" content="BlueBridge">
+<meta name="description" content="BlueBridge: AI-powered smart ocean wave surveillance buoy using a long-range wireless network.">
+<script>
+/* Pick the theme before the first paint (saved choice, else the system setting). */
+(function(){try{var t=localStorage.getItem("bb-theme");if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a0f1c":"#111047")}catch(e){document.documentElement.setAttribute("data-theme","light")}})();
+</script>
+<script>
+/* Language: saved choice (en / th). Thai mode loads a Thai-capable font that also has Latin letters. */
+(function(){try{if(localStorage.getItem("bb-lang")==="th"){document.documentElement.lang="th";
+var l=document.createElement("link");l.rel="stylesheet";l.id="thFont";l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap";document.head.appendChild(l)}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+/* ===== Design tokens: clean light theme ===== */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --border:#e5e7eb; --border-strong:#d1d5db;
+  --text:#111827; --muted:#6b7280; --faint:#9ca3af;
+  --accent:#0f9d8a; --accent-soft:#e6f6f3; --accent-ink:#0b6b5d;
+  --ok:#16a34a; --warn:#b45309; --warn-soft:#fef3c7; --bad:#dc2626; --bad-soft:#fee2e2;
+  --radius:12px; --gap:16px;
+  --grid:#eef0f2; --chip-bg:#f3f4f6; --map-bg:#eef2f5; --overlay:rgba(255,255,255,.88);
+  --bg-rgb:250,250,250; --grad-a:#0f9d8a; --grad-b:#2563eb; --shadow-hover:0 8px 22px rgba(15,23,42,.08);
+  color-scheme:light;
+}
+/* ===== Dark theme: only the tokens change ===== */
+html[data-theme="dark"]{
+  --bg:#0a0f1c; --surface:#111a2b; --border:#1f2a3f; --border-strong:#31415c;
+  --text:#f1f5f9; --muted:#94a3b8; --faint:#64748b;
+  --accent:#2dd4bf; --accent-soft:rgba(45,212,191,.13); --accent-ink:#5eead4;
+  --ok:#22c55e; --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14); --bad:#f87171; --bad-soft:rgba(248,113,113,.14);
+  --grid:#1e293b; --chip-bg:#1e293b; --map-bg:#0f1727; --overlay:rgba(10,15,28,.86);
+  --bg-rgb:10,15,28; --grad-a:#5eead4; --grad-b:#60a5fa; --shadow-hover:0 10px 26px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+
+/* ===== Header ===== */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:20px 0 18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;border-radius:9px;flex:none;display:block;object-fit:cover}
+.brand b{display:block;font-size:1.05rem;letter-spacing:-.01em}
+.brand span{display:block;font-size:.78rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+  font-size:.8rem;font-weight:500;border:1px solid var(--border);background:var(--surface);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.live .dot{background:var(--ok);animation:pulse 2s infinite}
+.pill.stale .dot{background:#f59e0b}
+.pill.off .dot{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.pill.live .dot{animation:none}}
+
+/* ===== Cards ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0}
+.card h2{margin:0 0 10px;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.value{font-size:1.75rem;font-weight:650;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.value small{font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.value.sm{font-size:1.25rem}
+.note{font-size:.8rem;color:var(--muted);margin-top:8px}
+.bad{color:var(--bad)} .warn{color:var(--warn)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:.9rem}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--muted)}
+.row b{font-weight:600;text-align:right}
+.tag{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.04em}
+.tag.exp{background:var(--warn-soft);color:var(--warn)}
+.tag.sim{background:var(--warn-soft);color:var(--warn)}
+.tag.ai{background:var(--accent-soft);color:var(--accent-ink)}
+.chip{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;
+  background:var(--chip-bg);color:var(--muted)}
+.chip.calm{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.mod{background:var(--warn-soft);color:var(--warn)}
+.chip.rough{background:var(--bad-soft);color:var(--bad)}
+
+/* ===== Layout: 4 / 2 / 1 columns ===== */
+.kpis{display:grid;gap:var(--gap);grid-template-columns:repeat(5,minmax(0,1fr))}
+.main{display:grid;gap:var(--gap);margin-top:var(--gap);grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.stack{display:grid;gap:var(--gap);align-content:start}
+.full{margin-top:var(--gap)}
+@media (max-width:1023px){            /* tablet / iPad */
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .stack{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){             /* phone */
+  .wrap{padding:0 14px 36px}
+  :root{--gap:12px}
+  .kpis,.stack{grid-template-columns:minmax(0,1fr)}
+  .card{padding:16px}
+  .value{font-size:1.55rem}
+  header{padding:16px 0 14px}
+  .brand span{display:none}
+}
+
+/* ===== Map ===== */
+.mapbox{position:relative}
+#map{height:420px;border-radius:8px;overflow:hidden;background:var(--map-bg);border:1px solid var(--border)}
+@media (max-width:1023px){#map{height:360px}}
+@media (max-width:639px){#map{height:280px}}
+.mapmsg{display:none;position:absolute;inset:0;z-index:500;align-items:center;justify-content:center;text-align:center;
+  background:var(--overlay);border-radius:8px;padding:20px;font-size:.9rem;color:var(--muted)}
+.mapmsg b{display:block;color:var(--bad);font-size:1.05rem;margin-bottom:4px}
+
+/* ===== Chart ===== */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-size:.8rem;padding:5px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer}
+.tab:hover{border-color:var(--border-strong);color:var(--text)}
+.tab.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+canvas{display:block;width:100%}
+#chart{height:240px}
+@media (max-width:639px){#chart{height:190px}}
+#fc{height:110px}
+[hidden]{display:none!important}
+.wxgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.wxgrid .tile .value{font-size:1.35rem}
+.fcgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.tile{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .lab{font-size:.78rem;color:var(--muted);margin-bottom:4px}
+
+#err{display:none;margin-bottom:var(--gap);padding:10px 14px;border-radius:10px;border:1px solid #fca5a5;
+  background:var(--bad-soft);color:var(--bad);font-size:.85rem}
+footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);text-align:center;
+  font-size:.75rem;color:var(--muted);line-height:1.8}
+
+/* ===== Wave background + hero ===== */
+body{position:relative}
+.wrap{position:relative;z-index:1}
+.hero-bg{position:absolute;top:0;left:0;right:0;height:400px;overflow:hidden;z-index:0;pointer-events:none}
+.hero-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--bg-rgb),.15) 0%,rgba(var(--bg-rgb),.72) 62%,var(--bg) 100%)}
+.hero-bg.nowebgl{display:none}
+html[data-theme="dark"] .logo{box-shadow:0 0 0 1px var(--border-strong)}
+.hero{text-align:center;max-width:780px;margin:0 auto;padding:30px 0 44px}
+.hero h1{margin:0 0 12px;font-size:clamp(1.7rem,4.6vw,2.9rem);line-height:1.15;letter-spacing:-.025em;font-weight:700}
+.hero .grad{display:inline-block;background:linear-gradient(90deg,var(--grad-a),var(--grad-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:640px;color:var(--muted);font-size:clamp(.88rem,1.9vw,1.08rem)}
+@media (max-width:639px){.hero-bg{height:340px}.hero{padding:18px 0 34px}}
+
+/* ===== Theme button ===== */
+.themebtn{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);cursor:pointer;padding:0;display:inline-grid;place-items:center;flex:none}
+.themebtn:hover{color:var(--text);border-color:var(--border-strong)}
+.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.themebtn svg{grid-area:1/1;width:17px;height:17px;transition:opacity .3s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.themebtn .sun{opacity:0;transform:rotate(-70deg) scale(.5)}
+html[data-theme="dark"] .themebtn .sun{opacity:1;transform:none}
+html[data-theme="dark"] .themebtn .moon{opacity:0;transform:rotate(70deg) scale(.5)}
+
+/* ===== History page ===== */
+.histbtn[aria-pressed="true"]{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+.histbtn svg{width:17px;height:17px}
+.statgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:var(--gap)}
+.tablewrap{overflow-x:auto;margin-top:6px;border:1px solid var(--border);border-radius:10px}
+table.hist{width:100%;border-collapse:collapse;font-size:.86rem;white-space:nowrap}
+table.hist th{position:sticky;top:0;text-align:left;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);background:var(--chip-bg);padding:9px 12px;border-bottom:1px solid var(--border)}
+table.hist td{padding:8px 12px;border-top:1px solid var(--border)}
+table.hist tbody tr:first-child td{border-top:0}
+table.hist tbody tr:hover td{background:var(--chip-bg)}
+table.hist td.num,table.hist th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.hist td.dim{color:var(--muted)}
+table.hist .chip{margin-top:0;padding:2px 9px}
+.morebtn{font:inherit;font-size:.85rem;margin-top:12px;padding:7px 16px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);cursor:pointer}
+.morebtn:hover{border-color:var(--border-strong)}
+
+/* ===== Language button + Thai typography ===== */
+.langbtn{display:inline-flex;align-items:center;flex:none;height:34px;padding:3px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.02em}
+.langbtn:hover{border-color:var(--border-strong)}
+.langbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.langbtn span{padding:5px 9px;border-radius:999px;line-height:1;transition:background .25s ease,color .25s ease}
+html:not([lang="th"]) .langbtn [data-l="en"],html[lang="th"] .langbtn [data-l="th"]{background:var(--accent-soft);color:var(--accent-ink)}
+html[lang="th"] body{font-family:"IBM Plex Sans Thai","Noto Sans Thai",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65}
+html[lang="th"] .card h2,html[lang="th"] table.hist th,html[lang="th"] .tag,html[lang="th"] .chip{letter-spacing:0;text-transform:none}
+html[lang="th"] .card h2,html[lang="th"] table.hist th{font-size:.82rem}
+html[lang="th"] .value,html[lang="th"] .brand b,html[lang="th"] .hero h1{letter-spacing:0}
+html[lang="th"] .note{line-height:1.6}
+html[lang="th"] .chip{font-size:.8rem;font-weight:500}
+html[lang="th"] .tab,html[lang="th"] .morebtn{font-size:.88rem}
+
+/* ===== Gentle motion ===== */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero h1,.hero p,.kpis .card,.main,.full{animation:rise .7s cubic-bezier(.16,1,.3,1) backwards}
+.hero p{animation-delay:.08s}
+.kpis .card:nth-child(1){animation-delay:.12s}.kpis .card:nth-child(2){animation-delay:.17s}
+.kpis .card:nth-child(3){animation-delay:.22s}.kpis .card:nth-child(4){animation-delay:.27s}
+.kpis .card:nth-child(5){animation-delay:.32s}
+.main{animation-delay:.38s}.full{animation-delay:.44s}
+.kpis .card{transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease,border-color .3s ease}
+.kpis .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);border-color:var(--border-strong)}
+.leaflet-tile-pane{transition:opacity .35s ease}
+html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s ease,border-color .4s ease !important}
+@media (prefers-reduced-motion:reduce){
+  .hero h1,.hero p,.kpis .card,.main,.full{animation:none}
+  .kpis .card,.kpis .card:hover{transition:none;transform:none}
+  html.theme-anim,html.theme-anim *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="hero-bg" id="heroBg" aria-hidden="true"><canvas id="waveCanvas"></canvas><div class="hero-fade"></div></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAOvElEQVR42u2ce5BU1Z3Hz+93zr19u28/pucFM4iAGUdWQQgoJiBqYIMpEKNm4yu4rtm1ai03btZHmZi11F1jzCpKiFF3wY27PtAlSZlaSAwogiguuBQCSfABkUg5DMM8eqbffe85v/3jzrDDdPfMSF/GmXh+df+Zru7+Tp/Pefxe90JV9VKm7dMz1EOgAWgA2jQADUCbBqABaNMANABtGoAGoE0D0AC0aQAagDYNQAPQpgFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtGkAGoA2DUAD0KYBjGkT/n4d5wgAvnyVUuTZCOsSkSc99gAQsc6uJCl//nXDFFbANE3BGJNSDf7mRCI15HuGq2uIQMAIBIzh6I4WAACglAoEjB/ff0s8HiZiJzwdU6lsV1fqyJHOd3YfeP/9Q4dbOxEgGg15a6LcnH3g+zeeckotEZ3wOsikc12JVFtbYs+eA+++d6ilpZ2IolHb+2ljYAUQkRB4/XWLwpGgX995+HDHq5t2PfPshs2bd3OOoVCg3JS88usXTZ48zi/dtrbE1jf2PPPsxo0b/1dKFQ6HpJQnCQD4cpsqAEgpbdv6n22PNzbWKEWIUPFxwo/N5pdeeuO731u9f//HVVVh15XF7DdvWjFt2mSlFCL6eIy98urO73x31a5d++PxyEligL4fwkJwXy4ARkRSKqXossvOf2PrykWLzuns7BGCn2Rd8HSlVH++cPbrm390zdULOjq6S+r+ibuhAMA5IoLryprq6M/X3vflL89OJFKc4wjoco5SqlAo8Ox/3nXttQvLsf9MxAFCcCmlZZlPrbpj/PhIoeD45XQOuaCVUsTYEz/59hlnNGbSucq3uE8TAJU3pZSU0nVlOVeHc+66csKEuu/ddW2yu/MTLYJKdBFRShmN2g/c/81sttt37jjCW0o5Q0TOuRAcEcq5OpwjEV1z9Vc+11SbTvcM/5yvXFcpWrLk/FmzJyeTXf4uAjEC4+45RS2Hj9544z2OIwGBDYwzwbaD1TWx8+ZMW7L4wsbGupL+DAC4rozFwksumbdyxZpQyPYOzEEmPgAkk+kbvnl3ItHDhSjSZcFQMB6PzJ515uLF80+bckpJ/83z8QzD+NoVC3a+/SOIRBmDsQSgN9LJ5DZsfMstOAyxeCAYKcboqVUv1tTVPvzQ7X91/VfL+ZRENPeLM1eueEbJHIOhYw7HcTe9tqOro4OhUU736X//2V2x2L333HzrP1xXjgFj7AtfmIECXTcDYI89AIgQi4XzeYdzTlT0C/t2inQ6d8MN/9gwvvbii+dJqQbs9YgAANOnNYfCtuNkhGEOuYsCQDRi5/N5wzDL67JCwbnt1u/X18eXfeOSkrqMsalnTK6tjSd70gEr4NfQjegZIKWSUirFASIA0f4XgyhjEaKwbdcLEX9o+Qsl8wreK1XxSDBoSVVg5AxLVykplVJYXjdiWbWBYMPy5WsLBbfc6RKO2JGI7UqHyB3DbigwADDKXUrxkB17d9+R1iOdiFDSOQkFLS89QEx+Ql0+mG4o+uHBzgMHWkrlf4AxZocs2w4qJRlzx3ocQOUuIkKEZCrb3t7T987iU115A0TklnzDiUkDsHzeaT3S6WV2iz7FlKJeMCQ/ue6YCsSAMSzvcudy+UwmyzkwUv0HyJ8RKa+bzeay2RwiKlJ+FQxwFKYflFKRaKiururY2u/v0TLGDh9uT6WynHPqnby+ucuWZTY01DA2MJ3ujXZ7e6Kjo0cI7mO5Bkdh1iGdzs2c2VRfX6WUGnAeeuHrnj3v57NpnwMiwbPZ/NSpp552WgMRAeDxuoqIfr/vQKIrYRhijAVi/cN6jr02YGoDMMYAkWUyOUS8/bYrS23EvW7oq5u2900dHE5MdLwuFusCsELBzWfzd9x+lRBcSsV5CQds06YdjGTvR8YcAKUomUw7+QIXhFwMGDgvA0xEjY21yx++6cILZihFA5xxpRQAtLS0/frlrUE7pJRC8ADQIBiIKJVKZ9LpfJ4hFwMAHNOtqYk+8eStV1w+n2igrrcgksnMz3+x0bRCUhIA+oVg5AAEg4ELLjjHKThCWIChAUMWjYRqa2PnzG5eunRuQ0NNyTBYSmUY4uHl/9HZ3hmLV7muZCiGU+OdN/fzXYke0wgC2sd0PW7hcLCmJjpzRtMll3xxyuTxJcNgKaUQ4vEnXvjjh4c8XQThVzbC54rY29ufnDChtsKKWHEg6mUUDEO8vnXnokU3CsNkjIBxIWIMDCLaumXl9OlTKqyIldR1XVcI8dvf7T///OsKjuQcGCEXMYCAL+e/GOF09CAdFd4B61VCircvwxD73v3DVVffzgAQQSkFaDIw/NJFLK0rhPi4pe2Kr307k8lZQUspiWAAGGMyDhg0LQxeWbE4/aCUAmD/tfY3c+ctSySSgUBAKgVMIFrDLMsMR7d4ySpFAGzDhm1z5lx98GBLyA5JKYFxxKCP2dAxUBHzRjmbzU+c2JDL5qV0OSBiEMAcgfapdCY3YcI413ULhQLnHDAIaH62SpLeVL3+Ly/dtXPtP913s+MoooAwbHby07cAcPllC3ZsX7Pi0Ts5ctcRhhH2cfqPKAAi5rpyyEtKWbIRSkqFCHff/bdrX3yUQVBKNvyycIW6StEt3/rGr9Y/aYerHUdV3nHz6QAAYMPpCuGcI6JXrWXH1wU9X+jSS+evXnVHJpMZPoAKdRHBcdz582e+sOYeKV1/++TEyMx9ANaV6Fm9+hdSynIDR8TC4eC4+poZM85obp4EAAPcWQAwDOE48qorF2zY8NbTT2+srql23SEyw7lc/l//7WeZTLach0rEQiGrvi4+bfrp085qKtb1ggnHcRcumHXLt7764A/X1NbWFPeHjd44wPvzgwMfNTctZsxhDMv7cMAYhqOR+fNnPfLwHVOnTikuy3jx8EcfHf78rGVSBTkXSqmScYD32c7O7lMnL0onOxgzBtcNhe1zzz3roX+57dxzphUz8Dq1e3qSZ8+8prPTNU3LFxdg5OIAwbG2vrpQcBBx0EI6k1L9ev3mXbv2bXntp6efPmnAsCKiUmrSpMYlS8577rlXqmsmeKWBQSZHXV3cm8WD6yqltrz29sKFf/3KxlVz5pw9QBcAlJJVVdGv/8WXHln+vFU30ZdexZE+hB3HlS4QhYjsUleYsbDg0dr6ya0tqTu/81jJ/crr37906ZdIZUnlh3RLXFe6rivlELqI0dr6iek03HrbSm+dFdMkoqVLL0IupcyO2ZIkcMTgIBdg0JVGLN6w7a39Hx1qQ8QBhcne0vzZzZFYOF9IMaaGkxoDhojW4NKua8Ti43fv+XjP3j8UFyY93T+bOqV+XHU+n2RM/QmWJHsvIs4xkcge/LC1OJfgzc0JjfV1ddWOk2XM8U2XMQSWzTr7P/i4OB/u6dbXVzc21ufzWWBO5TEBjuL4iymlUumyK92yzEjEltL1sUfBU1aKUulcySSSd7BHo2Gl5AlVpMcOACImBI/F7DJOCzMMEbQCSilGkvmZkyBErIrZx6Z8cW3SDgWZImJu5bsQjtr0g9eS3tQ04Vhf1IAehULBSWeyiEik/C0chcPWmWdOKgnAe6EnlWaI5EdpfoSzoUNevQ2zpmn0JLoXLzlvXH28jEPCcrlCMpnmHImpwbeC4esGAkZXR/dFF85sbp5YKhTo7RlI9qSxt8GSxlI9QCnyLgZU/hZR5ThuPpudO2/GA/f/Tcn+OO/FQ4dajx7tMgwx5DQ8XpdK65JyCm4+mztr+udWPHoz9Q7u8QAYAYPW1o6WljbTFEQKxlZBhvcZcl7SfxCCB4PmlCkNX7n43L+7+XLbtkoCUIoAaNc776aTyVhVbMikwPG6WEoXLcucOLF+4YJZf3/LFdXVUa9EU9TIqwjxd7/ff7StIxK1lQ/jPyIAvIU88ZTxb735bN+AluxmIMsKhMPB6upI/5leLkG9bv0WBkiMyvVGeJ+NRsOvblzlSomAJd9JjKyAGYkEq6ujg+t6yv+9bgspyRj0XWNkBRiGaG6eNExfXbqy3M3vUilEeP+DP65bt9kO21ISDNqcwjk2NZ06/MR1OV2vSantaOeLL75shWylFIAxoH1o9J8Bqr8fWf7AhEFuhyNFIPDeex9PpzKxqqjrSgAx+ET0RdfryXjgB6vbWtt6eyNQjKUV4OXRKqzpu640DPHTp19a8/y6SFXMdSUAH7JGWLEucxzXNMW69a8/9uPnwtGo60rGEMD8rNwl6Q29Vw94fs2vbrrpn+1ImJRijAEEAASjk6UrpWSMTFO8/Js3ly27MxAw+4I1E4bXkzGiK6Df/YeVhsFeIsA7D73GhUwm9+CDqx/84VPCEN7dYQDC61Egn4SP1+11n6SUjzz6zH33Pe5KZZqG6u3J8Kc3wmcApikAoLix8gRCtv4/r6ur55e/fG3lY8/t2rk3HI0xxogUY5xzG0AQkWF4utxf3VQqs27964/9ZM2bW3eEwlHTNJSSwDjykC/7j++Pq6EjRxJe9higopmYy+V7kunOzu7d77y3fcfeN7e98+GBg9wwY/G460rGCJhAbiNafY3j3e3t3V4HUSWWzxd6kumurp7f7v1g+9t7t23b/d6+/cBFLB6XUvWNvo0YGl0P6zhmoVAAAIgc6XZTBYkq15WFgpPN5qWTZwxMy7KsAJF3YwwiGMjt/nMwGAwgYp+urKQ7MZ8v5HJ5t5BnjBkBKxgMEDGlpFeTRrQRA6PuaSn9fwBjjMiRblclAP7/LmoE6iuBAUMAAzCAGBjgPiiliKBPV1aWrUJE8BynvkdnIYCBYAIGAPiofmSZ50cTEUKI/CgY9Xo6wBE5gAAonUvwdn8igRCqBEC/aANYLwwBwAHESfIYxclpv+XII37fNMb6WsoH0UXk4ZHUHc25IDg5hcxRq6sfW8n0c0O1aQAagDYNQAPQpgFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtGkAGoA2DUAD0KYBaADaNAANQJsGoAFoANo0AA1AmwagAWjTADQAbRqABqBNA9AAtI2Y/R9JCSsWecbb9QAAAABJRU5ErkJggg==" alt="BlueBridge logo" width="36" height="36">
+      <div>
+        <b>BlueBridge</b>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 10px">
+      <span id="status" class="pill off"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+      <span id="batt" title="Battery board supply" style="display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap">
+        <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="0.75" y="0.75" width="17.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="19" y="3.5" width="2.2" height="5" rx="0.8" fill="currentColor"/><rect x="3" y="3" width="13" height="6" rx="1" fill="currentColor"/></svg>
+        <span id="battV">-- V</span>
+      </span>
+      <button id="langBtn" class="langbtn" type="button" aria-label="Change language" title="Language / ภาษา"><span data-l="en">EN</span><span data-l="th">TH</span></button>
+      <button id="histBtn" class="themebtn histbtn" type="button" aria-pressed="false" aria-label="Open history" title="History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>
+      </button>
+      <button id="themeBtn" class="themebtn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Light / dark">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Next-Gen Intelligence for <span class="grad">Ocean Wave Analytics</span></h1>
+    <p>AI-Powered Smart Ocean Wave Surveillance Buoy utilizing Long-Range Wireless Network</p>
+  </section>
+
+  <div id="err"></div>
+
+  <div id="viewHome">
+  <!-- Key numbers -->
+  <section class="kpis" aria-label="Key readings">
+    <div class="card">
+      <h2>Wave height (Hs)</h2>
+      <div class="value"><span id="hs">--</span> <small>m</small></div>
+      <span id="waveChip" class="chip">NO DATA</span>
+      <div id="waveSub" class="note">Waiting for wave data…</div>
+    </div>
+    <div class="card">
+      <h2>Motion level</h2>
+      <div class="value"><span id="motion">--</span> <small>mg</small></div>
+      <span id="riskChip" class="chip">NO DATA</span>
+      <div class="note">Std. deviation of acceleration. Not a wave height.</div>
+    </div>
+    <div class="card">
+      <h2>Position</h2>
+      <div id="gpsMain" class="value sm">--</div>
+      <div id="gpsSub" class="note">Waiting for data…</div>
+    </div>
+    <div class="card">
+      <h2>LoRa signal</h2>
+      <div class="value"><span id="rssiBig">--</span> <small>dBm</small></div>
+      <div id="snrSub" class="note">SNR --</div>
+    </div>
+    <div class="card">
+      <h2>Sea condition</h2>
+      <div id="seaLevel" class="value sm">--</div>
+      <span id="seaChip" class="chip">NO DATA</span>
+      <div id="seaSub" class="note">Based on the measured wave height (Hs).</div>
+    </div>
+  </section>
+
+  <!-- Map + details -->
+  <section class="main">
+    <div class="card">
+      <h2>Map</h2>
+      <div class="mapbox">
+        <div id="map"></div>
+        <div id="mapMsg" class="mapmsg"><div><b>NO GPS FIX</b>The buoy has not reported a valid position yet.</div></div>
+      </div>
+      <div id="mapSub" class="note"></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Tilt &amp; vibration</h2>
+        <div class="row"><span>Roll</span><b id="roll">--</b></div>
+        <div class="row"><span>Pitch</span><b id="pitch">--</b></div>
+        <div class="row"><span>Peak-to-peak accel</span><b id="p2p">--</b></div>
+        <div class="row"><span>Chip temperature</span><b id="temp">--</b></div>
+        <div class="note">Chip temperature is the electronics, not sea water.</div>
+      </div>
+      <div class="card">
+        <h2>Link details</h2>
+        <div class="row"><span>RSSI</span><b id="rssi">--</b></div>
+        <div class="row"><span>SNR</span><b id="snr">--</b></div>
+        <div class="row"><span>Lost packets</span><b id="lost">--</b></div>
+        <div class="row"><span>Packet #</span><b id="seq">--</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weather at the buoy position (shown only while the buoy has a real GPS fix) -->
+  <section id="wxCard" class="card full" hidden>
+    <h2>Weather at the buoy</h2>
+    <div class="wxgrid">
+      <div class="tile"><div class="lab">Conditions</div><div class="value" id="wxCond">--</div><div id="wxCloud" class="note"></div></div>
+      <div class="tile"><div class="lab">Air temperature</div><div class="value"><span id="wxTemp">--</span> <small>°C</small></div><div id="wxFeels" class="note"></div></div>
+      <div class="tile"><div class="lab">Wind</div><div class="value"><span id="wxWind">--</span> <small>km/h</small></div><div id="wxWindSub" class="note"></div></div>
+      <div class="tile"><div class="lab">Rain</div><div class="value"><span id="wxRain">--</span> <small>mm</small></div><div class="note">In the last hour</div></div>
+      <div class="tile"><div class="lab">Humidity</div><div class="value"><span id="wxHum">--</span> <small>%</small></div></div>
+      <div class="tile"><div class="lab">Pressure</div><div class="value"><span id="wxPres">--</span> <small>hPa</small></div></div>
+    </div>
+    <div id="wxNote" class="note"></div>
+  </section>
+
+  <!-- AI forecast (reads the forecasts table) -->
+  <section class="card full">
+    <h2>AI wave forecast <span id="fcModel" class="tag ai">--</span></h2>
+    <div class="fcgrid">
+      <div class="tile">
+        <div class="lab">Wave height in 1 hour</div>
+        <div class="value"><span id="fc1">--</span> <small>m</small></div>
+        <div id="fc1t" class="note"></div>
+      </div>
+      <div class="tile">
+        <div class="lab">Wave height in 3 hours</div>
+        <div class="value"><span id="fc3">--</span> <small>m</small></div>
+        <div id="fc3t" class="note"></div>
+      </div>
+    </div>
+    <canvas id="fc"></canvas>
+    <div id="fcSub" class="note">Loading forecast…</div>
+  </section>
+  </div>
+
+  <div id="viewHistory" hidden>
+  <!-- History -->
+  <section class="card full">
+    <h2>History</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-k="hs_m">Wave height (m)</button>
+      <button class="tab" data-k="tp_s">Wave period (s)</button>
+      <button class="tab" data-k="acc_std_mg">Motion (mg)</button>
+      <button class="tab" data-k="rssi_dbm">RSSI (dBm)</button>
+      <button class="tab" data-k="snr_db">SNR (dB)</button>
+      <button class="tab" data-k="batt_v">Battery (V)</button>
+    </div>
+    <canvas id="chart"></canvas>
+    <div id="chartSub" class="note"></div>
+  </section>
+
+  <section class="statgrid" aria-label="History summary">
+    <div class="card"><h2>Highest wave</h2><div class="value"><span id="hsMax">--</span> <small>m</small></div><div id="hsMaxSub" class="note"></div></div>
+    <div class="card"><h2>Average wave</h2><div class="value"><span id="hsAvg">--</span> <small>m</small></div><div id="hsAvgSub" class="note"></div></div>
+    <div class="card"><h2>Period covered</h2><div class="value sm" id="histSpan">--</div><div id="histSpanSub" class="note"></div></div>
+  </section>
+
+  <section class="card full">
+    <h2>Recent readings</h2>
+    <div class="tablewrap">
+      <table class="hist">
+        <thead><tr>
+          <th>Time</th><th class="num">Wave height</th><th class="num">Period</th><th>Wave status</th><th>Sea</th>
+          <th class="num">Motion</th><th class="num">Signal</th><th class="num">Battery</th>
+        </tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <div id="histSub" class="note"></div>
+    <button id="histMore" class="morebtn" type="button" hidden>Show 25 more</button>
+  </section>
+  </div>
+
+  <footer>
+    Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics<br>
+    © 2026 BlueBridge
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============================================================
+   SETTINGS - edit these two lines only.
+   The publishable key (sb_publishable_...) is meant for browsers.
+   NEVER put the secret key (sb_secret_...) in this file.
+   ============================================================ */
+const SUPABASE_URL = "https://cvuqckessfvpytpdlfdc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QN1Azw6EmhqH685T-P6JPw_Ys63lm_4";
+
+const POLL_MS   = 5000;   // ask Supabase for new rows every 5 s
+const HISTORY_N = 200;    // number of rows to load
+const STALE_S   = 60;     // older than this = STALE
+const OFFLINE_S = 600;    // older than this = OFFLINE
+
+/* Why the buoy did not validate a wave reading (limits come from the transmitter firmware). */
+function waveReason(st){
+  switch (st){
+    case "TOO_VIOLENT": return X("It may be shaking, not waves: vertical acceleration (RMS) is above 300 mg.",
+                                 "อาจเป็นการเขย่า ไม่ใช่คลื่น: ความเร่งแนวดิ่ง (RMS) เกิน 300 mg");
+    case "CLIPPING": return X("It may be shaking or a knock: peak acceleration is above 1.9 g (sensor limit ±2 g).",
+                              "อาจเป็นการเขย่าหรือกระแทก: ความเร่งสูงสุดเกิน 1.9 g (เซนเซอร์วัดได้ ±2 g)");
+    case "CHECK_ATTITUDE": return X("Tilt estimate is unreliable: gyro and accelerometer differ by more than 10°.",
+                                    "การประมาณการเอียงไม่น่าเชื่อถือ: ไจโรกับตัวเร่งต่างกันเกิน 10°");
+    case "OUT_OF_RANGE": return X("Not plausible: wave height is above 15 m.", "ไม่สมเหตุสมผล: ความสูงคลื่นเกิน 15 ม.");
+    case "GYRO_NOT_STILL": return X("The gyro was not calibrated while still at start-up.", "ไจโรไม่ได้ปรับเทียบขณะนิ่งตอนเปิดเครื่อง");
+    default: return String(st);
+  }
+}
+/* Sea condition: wave height (m) limits.
+   SEA_DEMO = false: WMO sea state scale (below 1.25 m calm to slight, 2.5 m and above rough or higher).
+   SEA_DEMO = true : DEMONSTRATION scale with very low limits, so a small wave made by hand shows every level.
+                     The page says "Demo scale" next to the level. Set it back to false for real use. */
+const SEA_DEMO = true;
+const SEA_MODERATE_M = SEA_DEMO ? 0.2 : 1.25;
+const SEA_ROUGH_M    = SEA_DEMO ? 0.3 : 2.5;
+const MOTION_MODERATE = 60;
+const MOTION_ROUGH    = 150;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const isNum = v => typeof v === "number" && isFinite(v);
+
+/* ---------- language (EN / TH) ---------- */
+let LANG = "en"; try { if (localStorage.getItem("bb-lang") === "th") LANG = "th"; } catch (e) {}
+const TH = {
+  "Connecting…":"กำลังเชื่อมต่อ…", "No data yet":"ยังไม่มีข้อมูล", "Live":"ออนไลน์", "Stale · last":"ข้อมูลเก่า · ล่าสุด",
+  "Offline · last":"ออฟไลน์ · ล่าสุด", "No connection":"ไม่มีการเชื่อมต่อ", "Cannot load data:":"โหลดข้อมูลไม่ได้:",
+  "Wave height (Hs)":"ความสูงคลื่น (Hs)", "Motion level":"ระดับการสั่นไหว", "Position":"ตำแหน่ง", "LoRa signal":"สัญญาณ LoRa",
+  "Sea condition":"สภาพทะเล", "NO DATA":"ไม่มีข้อมูล", "Waiting for wave data…":"รอข้อมูลคลื่น…", "Waiting for data…":"รอข้อมูล…",
+  "Std. deviation of acceleration. Not a wave height.":"ส่วนเบี่ยงเบนมาตรฐานของความเร่ง ไม่ใช่ความสูงคลื่น",
+  "Based on the measured wave height (Hs).":"ประเมินจากความสูงคลื่นที่วัดได้ (Hs)",
+  "Map":"แผนที่", "NO GPS FIX":"ยังไม่ได้ตำแหน่ง GPS", "The buoy has not reported a valid position yet.":"ทุ่นยังไม่ส่งตำแหน่งที่ถูกต้อง",
+  "Tilt & vibration":"การเอียงและการสั่น", "Roll":"เอียงซ้าย-ขวา (Roll)", "Pitch":"เอียงหน้า-หลัง (Pitch)",
+  "Peak-to-peak accel":"ความเร่งสูงสุด-ต่ำสุด", "Chip temperature":"อุณหภูมิชิป",
+  "Chip temperature is the electronics, not sea water.":"อุณหภูมิของอุปกรณ์อิเล็กทรอนิกส์ ไม่ใช่อุณหภูมิน้ำทะเล",
+  "Link details":"รายละเอียดการเชื่อมต่อ", "Lost packets":"แพ็กเก็ตที่หายไป", "Packet #":"แพ็กเก็ตที่",
+  "Weather at the buoy":"สภาพอากาศที่ทุ่น", "Conditions":"สภาพอากาศ", "Air temperature":"อุณหภูมิอากาศ", "Wind":"ลม", "Rain":"ฝน",
+  "In the last hour":"ในชั่วโมงที่ผ่านมา", "Humidity":"ความชื้น", "Pressure":"ความกดอากาศ",
+  "AI wave forecast":"AI พยากรณ์คลื่น", "Wave height in 1 hour":"ความสูงคลื่นอีก 1 ชั่วโมง", "Wave height in 3 hours":"ความสูงคลื่นอีก 3 ชั่วโมง",
+  "Loading forecast…":"กำลังโหลดพยากรณ์…",
+  "History":"ประวัติ", "Wave height (m)":"ความสูงคลื่น (ม.)", "Wave period (s)":"คาบคลื่น (วินาที)", "Motion (mg)":"การสั่นไหว (mg)", "Battery (V)":"แบตเตอรี่ (V)",
+  "Highest wave":"คลื่นสูงสุด", "Average wave":"คลื่นเฉลี่ย", "Period covered":"ช่วงเวลาที่ครอบคลุม", "Recent readings":"ข้อมูลล่าสุด",
+  "Time":"เวลา", "Wave height":"ความสูงคลื่น", "Period":"คาบคลื่น", "Wave status":"สถานะคลื่น", "Sea":"ทะเล", "Motion":"การสั่น", "Signal":"สัญญาณ", "Battery":"แบตเตอรี่",
+  "Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics":"วิทยาลัยเทคนิคพัทลุง (PTL) · แผนกวิชาอิเล็กทรอนิกส์ / เมคคาทรอนิกส์และหุ่นยนต์",
+  "LOW MOTION":"สั่นน้อย", "MODERATE MOTION":"สั่นปานกลาง", "HIGH MOTION":"สั่นมาก", "NO IMU DATA":"ไม่มีข้อมูลเซนเซอร์", "NO WAVE DATA":"ไม่มีข้อมูลคลื่น",
+  "OK":"ปกติ", "NOT VERIFIED":"ยังไม่ผ่านการตรวจสอบ", "CALM":"สงบ", "MODERATE":"ปานกลาง", "ROUGH":"คลื่นแรง", "LOW RISK":"เสี่ยงต่ำ", "MEDIUM RISK":"เสี่ยงปานกลาง", "HIGH RISK":"เสี่ยงสูง",
+  "Calm":"สงบ", "Moderate":"ปานกลาง", "Rough":"คลื่นแรง",
+  "The buoy has not sent wave results yet.":"ทุ่นยังไม่ส่งผลคลื่น",
+  "Low risk · waves below 1.25 m (calm to slight).":"เสี่ยงต่ำ · คลื่นต่ำกว่า 1.25 ม. (ทะเลสงบถึงคลื่นเล็กน้อย)",
+  "Medium risk · waves 1.25–2.5 m.":"เสี่ยงปานกลาง · คลื่นสูง 1.25–2.5 ม.",
+  "High risk · waves 2.5 m or more.":"เสี่ยงสูง · คลื่นสูง 2.5 ม. ขึ้นไป",
+  "Shown only when the buoy reports a valid wave height.":"แสดงเมื่อทุ่นรายงานความสูงคลื่นที่ถูกต้องเท่านั้น",
+  "Latest real GPS fix.":"ตำแหน่ง GPS จริงล่าสุด",
+  "Last real GPS fix. The buoy currently has NO fix, so this position may be old.":"ตำแหน่ง GPS จริงล่าสุด ตอนนี้ทุ่นยังไม่มีสัญญาณ GPS ตำแหน่งนี้อาจเป็นข้อมูลเก่า",
+  "Map library could not load.":"โหลดแผนที่ไม่ได้",
+  "Waiting for the next hourly forecast.":"รอพยากรณ์รอบถัดไป (อัปเดตทุกชั่วโมง)",
+  " readings.":" รายการ", "Not enough data for this metric yet.":"ยังมีข้อมูลไม่พอสำหรับค่านี้", "No forecast to show yet.":"ยังไม่มีพยากรณ์ให้แสดง", "now":"ตอนนี้",
+  "Motion level is a vibration indicator, not wave height.":"ระดับการสั่นไหวเป็นตัวบ่งชี้การสั่น ไม่ใช่ความสูงคลื่น",
+  "No wave data":"ไม่มีข้อมูลคลื่น", "Not calibrated":"ยังไม่ได้ปรับเทียบ", "Sensor overload":"เซนเซอร์เกินพิกัด", "Shaking":"สั่นแรง",
+  "Tilt check":"ตรวจการเอียง", "Out of range":"เกินช่วงวัด", "No readings yet.":"ยังไม่มีข้อมูล",
+  "No valid wave readings yet":"ยังไม่มีค่าคลื่นที่ถูกต้อง",
+  "Clear sky":"ท้องฟ้าโปร่ง", "Mainly clear":"ท้องฟ้าโปร่งเป็นส่วนใหญ่", "Partly cloudy":"มีเมฆบางส่วน", "Overcast":"เมฆครึ้ม", "Fog":"หมอก",
+  "Light drizzle":"ฝนปรอยเล็กน้อย", "Drizzle":"ฝนปรอย", "Heavy drizzle":"ฝนปรอยหนัก", "Freezing drizzle":"ฝนปรอยเยือกแข็ง",
+  "Light rain":"ฝนเล็กน้อย", "Heavy rain":"ฝนตกหนัก", "Freezing rain":"ฝนเยือกแข็ง", "Light snow":"หิมะเล็กน้อย", "Snow":"หิมะ",
+  "Heavy snow":"หิมะหนัก", "Snow grains":"เม็ดหิมะ", "Light showers":"ฝนซู่เล็กน้อย", "Showers":"ฝนซู่", "Heavy showers":"ฝนซู่หนัก",
+  "Snow showers":"หิมะตกเป็นช่วง", "Thunderstorm":"พายุฟ้าคะนอง", "Thunderstorm with hail":"พายุฟ้าคะนองและลูกเห็บ",
+  "Open history":"เปิดหน้าประวัติ", "Back to dashboard":"กลับหน้าแดชบอร์ด",
+  "Switch to dark mode":"เปลี่ยนเป็นโหมดมืด", "Switch to light mode":"เปลี่ยนเป็นโหมดสว่าง"
+};
+const T = s => (LANG === "th" && TH[s]) || s;               // static / repeated phrases
+const X = (en, th) => LANG === "th" ? th : en;              // sentences with numbers inside
+const fmt = (v, d = 1, unit = "") => isNum(v) ? v.toFixed(d) + unit : "--";
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+let rows = [];                 // oldest -> newest
+let metric = "hs_m";
+
+/* ---------- Supabase fetch ---------- */
+async function fetchRows(){
+  if (SUPABASE_KEY.indexOf("PASTE_") === 0)
+    throw new Error("Set SUPABASE_KEY at the top of the script (publishable key).");
+  const url = SUPABASE_URL + "/rest/v1/readings?select=*&order=pc_time_utc.desc&limit=" + HISTORY_N;
+  const headers = { apikey: SUPABASE_KEY };
+  // legacy JWT-style keys also need Authorization; new sb_publishable_ keys must not send it
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  const res = await fetch(url, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("Unexpected response");
+  return data.reverse();
+}
+
+/* ---------- render ---------- */
+function setStatus(cls, text){
+  $("status").className = "pill " + cls;
+  $("statusText").textContent = text;
+}
+function riskOf(std){
+  if (std < MOTION_MODERATE) return ["LOW MOTION", "calm"];
+  if (std < MOTION_ROUGH)    return ["MODERATE MOTION", "mod"];
+  return ["HIGH MOTION", "rough"];
+}
+
+function render(){
+  const last = rows[rows.length - 1];
+  if (!last){ setStatus("off", T("No data yet")); return; }
+
+  const age = (Date.now() - new Date(last.pc_time_utc).getTime()) / 1000;
+  const when = new Date(last.pc_time_utc).toLocaleTimeString();
+  if (age > OFFLINE_S)    setStatus("off",   T("Offline · last") + " " + when);
+  else if (age > STALE_S) setStatus("stale", T("Stale · last") + " " + when);
+  else                    setStatus("live",  T("Live") + " · " + when);
+
+  // motion + label (only when IMU data is valid)
+  const imuOk = last.imu_valid === true && isNum(last.acc_std_mg);
+  $("motion").textContent = imuOk ? last.acc_std_mg.toFixed(0) : "--";
+  const rc = $("riskChip");
+  if (imuOk){ const [t, c] = riskOf(last.acc_std_mg); rc.textContent = T(t); rc.className = "chip " + c; }
+  else { rc.textContent = T("NO IMU DATA"); rc.className = "chip"; }
+
+  // GPS: never show a fallback position
+  const gpsOk = last.gps_valid === true && isNum(last.lat) && isNum(last.lon);
+  if (gpsOk){
+    $("gpsMain").className = "value sm";
+    $("gpsMain").textContent = last.lat.toFixed(6) + ", " + last.lon.toFixed(6);
+    $("gpsSub").textContent = X("Satellites ", "ดาวเทียม ") + (last.satellites ?? "--") + " · " +
+      fmt(last.speed_kmh, 1, " km/h") + " · " + X("altitude ", "ความสูง ") + fmt(last.alt_m, 0, " m") + " (±10 m)";
+  } else {
+    $("gpsMain").className = "value sm bad";
+    $("gpsMain").textContent = T("NO GPS FIX");
+    $("gpsSub").textContent = X("Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).",
+      "ดาวเทียม " + (last.satellites ?? 0) + " ดวง ซ่อนตำแหน่งไว้จนกว่าจะได้ตำแหน่งจริง (ต้องอยู่กลางแจ้ง)");
+  }
+
+  // wave height: shown only when the buoy reports a valid result (never invented)
+  const waveOk = isNum(last.hs_m) && last.wave_status === "OK";
+  // A number that the buoy computed but did NOT validate (status is not OK): shown dimmed, with the reason.
+  const waveRaw = isNum(last.hs_m) && last.wave_status && last.wave_status !== "OK" && last.wave_status !== "NO_DATA";
+  $("hs").textContent = (waveOk || waveRaw) ? last.hs_m.toFixed(2) : "--";
+  $("hs").style.opacity = waveRaw ? "0.55" : "";
+  const wc = $("waveChip");
+  if (!last.wave_status && (!("hs_m" in last) || last.hs_m === null)){
+    wc.textContent = T("NO WAVE DATA"); wc.className = "chip";
+    $("waveSub").textContent = T("The buoy has not sent wave results yet.");
+  } else if (waveOk){
+    wc.textContent = T("OK"); wc.className = "chip calm";
+    $("waveSub").textContent = X("Peak period ", "คาบคลื่นหลัก ") + fmt(last.tp_s, 1, " s") + ".";
+  } else if (waveRaw){
+    wc.textContent = T("NOT VERIFIED"); wc.className = "chip mod";
+    $("waveSub").textContent = X("Not verified, shown for information only. ", "ยังไม่ผ่านการตรวจสอบ แสดงเพื่อข้อมูลเท่านั้น ") + waveReason(last.wave_status);
+  } else {
+    wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
+    $("waveSub").textContent = X("Reading not reliable right now (", "ค่าที่อ่านได้ยังไม่น่าเชื่อถือในขณะนี้ (") + (last.wave_status || "unknown") + ").";
+  }
+
+  // sea condition: from the buoy's Hs only (see SEA_DEMO above for the limits), never from a guess
+  const sc = $("seaChip");
+  $("seaLevel").style.opacity = (waveRaw && !waveOk) ? "0.55" : "";
+  if (waveOk || waveRaw){
+    const hsv = last.hs_m;
+    let lvl, cls, note;
+    const a = SEA_MODERATE_M, b = SEA_ROUGH_M;
+    if (hsv < a){ lvl = "CALM"; cls = "calm"; note = X("Low risk · waves below " + a + " m.", "เสี่ยงต่ำ · คลื่นต่ำกว่า " + a + " ม."); }
+    else if (hsv < b){ lvl = "MODERATE"; cls = "mod"; note = X("Medium risk · waves " + a + "–" + b + " m.", "เสี่ยงปานกลาง · คลื่นสูง " + a + "–" + b + " ม."); }
+    else { lvl = "ROUGH"; cls = "rough"; note = X("High risk · waves " + b + " m or more.", "เสี่ยงสูง · คลื่นสูง " + b + " ม. ขึ้นไป"); }
+    if (SEA_DEMO) note += X(" Demo scale (not the real sea-state limits).", " เกณฑ์สำหรับสาธิต (ไม่ใช่เกณฑ์สภาพทะเลจริง)");
+    $("seaLevel").textContent = T(lvl);
+    sc.textContent = T(cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK"));
+    sc.className = "chip " + cls;
+    $("seaSub").textContent = note + (waveOk ? "" : X(" Not verified: based on an unverified wave height.", " ยังไม่ผ่านการตรวจสอบ: คำนวณจากความสูงคลื่นที่ยังไม่ผ่านการตรวจสอบ"));
+  } else {
+    $("seaLevel").textContent = "--";
+    sc.textContent = T("NO DATA"); sc.className = "chip";
+    $("seaSub").textContent = T("Shown only when the buoy reports a valid wave height.");
+  }
+
+  // tilt
+  $("roll").textContent  = imuOk ? fmt(last.roll_deg, 1, "°") : "--";
+  $("pitch").textContent = imuOk ? fmt(last.pitch_deg, 1, "°") : "--";
+  $("p2p").textContent   = imuOk ? fmt(last.acc_p2p_mg, 0, " mg") : "--";
+  $("temp").textContent  = fmt(last.temp_c, 1, " °C");
+
+  // power source: small battery symbol next to the status pill (voltage of the battery board's 3.3 V supply)
+  if (last.batt_valid === true && isNum(last.batt_v)){
+    $("battV").textContent = last.batt_v.toFixed(2) + " V";
+  } else {
+    $("battV").textContent = "-- V";
+  }
+
+  // link
+  $("rssiBig").textContent = isNum(last.rssi_dbm) ? last.rssi_dbm.toFixed(0) : "--";
+  $("snrSub").textContent  = "SNR " + fmt(last.snr_db, 1, " dB") + " · lost " + (isNum(last.lost_total) ? last.lost_total : "--");
+  $("rssi").textContent = fmt(last.rssi_dbm, 0, " dBm");
+  $("snr").textContent  = fmt(last.snr_db, 1, " dB");
+  $("lost").textContent = isNum(last.lost_total) ? String(last.lost_total) : "--";
+  $("seq").textContent  = isNum(last.seq) ? String(last.seq) : "--";
+
+  updateMap(gpsOk);
+  updateWeather(gpsOk, last);
+  drawChart();
+}
+
+/* ---------- map ---------- */
+let map, marker, mapCentered = false;
+function initMap(){
+  if (typeof L === "undefined"){ $("mapSub").textContent = T("Map library could not load."); return; }
+  map = L.map("map");
+  // Default view = whole of Thailand (used until the buoy reports a real GPS fix)
+  map.fitBounds([[5.6, 97.3], [20.5, 105.7]]);
+  // Esri satellite imagery plus a place-name label layer, in both light and dark mode (same Esri server as before,
+  // no API key). Tiles are requested up to zoom 18; closer zooms stretch the zoom-18 tiles instead of going blank.
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, maxNativeZoom: 18, attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics"
+  }).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, maxNativeZoom: 18
+  }).addTo(map);
+}
+function updateMap(gpsOk){
+  if (!map) return;
+  const pts = rows.filter(r => r.gps_valid === true && isNum(r.lat) && isNum(r.lon)).map(r => [r.lat, r.lon]);
+  $("mapMsg").style.display = pts.length ? "none" : "flex";
+  if (!pts.length){
+    if (marker){ map.removeLayer(marker); marker = null; }
+    $("mapSub").textContent = "";
+    return;
+  }
+  const p = pts[pts.length - 1];
+  if (!marker) marker = L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
+  else marker.setLatLng(p);
+  if (!mapCentered){ map.setView(p, 16); mapCentered = true; }
+  $("mapSub").textContent = gpsOk
+    ? T("Latest real GPS fix.")
+    : T("Last real GPS fix. The buoy currently has NO fix, so this position may be old.");
+}
+
+/* ---------- weather at the buoy position (Open-Meteo model data; hidden without a real GPS fix) ---------- */
+const WX_REFRESH_MS = 10 * 60 * 1000;   // ask again at most every 10 minutes
+const WX_MOVE_DEG = 0.02;               // or when the buoy moved about 2 km
+const WX_MAX_AGE_MS = 30 * 60 * 1000;   // hide the card if the data could not be refreshed for 30 minutes
+const WX_CODES = {
+  0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
+  51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
+  61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain",
+  71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+  80: "Light showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers",
+  95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail"
+};
+let wxPos = null, wxAt = 0, wxOkAt = 0, wxBusy = false, wxLast = null;
+function compass(deg){
+  if (!isNum(deg)) return "";
+  return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg / 22.5) % 16];
+}
+function renderWeather(c, lat, lon){
+  const n = (v, d) => isNum(v) ? v.toFixed(d) : "--";
+  wxLast = [c, lat, lon];
+  $("wxCond").textContent  = WX_CODES[c.weather_code] ? T(WX_CODES[c.weather_code]) : "--";
+  $("wxCloud").textContent = isNum(c.cloud_cover) ? X("Cloud cover ", "เมฆปกคลุม ") + Math.round(c.cloud_cover) + " %" : "";
+  $("wxTemp").textContent  = n(c.temperature_2m, 1);
+  $("wxFeels").textContent = isNum(c.apparent_temperature) ? X("Feels like ", "รู้สึกเหมือน ") + c.apparent_temperature.toFixed(1) + " °C" : "";
+  $("wxWind").textContent  = n(c.wind_speed_10m, 0);
+  $("wxWindSub").textContent = (isNum(c.wind_direction_10m) ? X("From ", "ลมจาก ") + compass(c.wind_direction_10m) : "") +
+    (isNum(c.wind_gusts_10m) ? (isNum(c.wind_direction_10m) ? " · " : "") + X("gusts ", "กระโชก ") + c.wind_gusts_10m.toFixed(0) + " km/h" : "");
+  $("wxRain").textContent  = n(c.precipitation, 1);
+  $("wxHum").textContent   = n(c.relative_humidity_2m, 0);
+  $("wxPres").textContent  = n(c.pressure_msl, 0);
+  const t = typeof c.time === "string" && c.time.length >= 16 ? c.time.slice(11, 16) : "";
+  $("wxNote").textContent = X("Weather model data for the buoy's position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งของทุ่น (") + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
+    (t ? X(", local time ", " เวลาท้องถิ่น ") + t : "") + X(". Not measured by the buoy. Source: Open-Meteo.", " ไม่ได้วัดโดยทุ่น แหล่งข้อมูล: Open-Meteo");
+}
+function updateWeather(gpsOk, last){
+  const card = $("wxCard");
+  if (!gpsOk){ card.hidden = true; wxPos = null; wxOkAt = 0; return; }     // no real fix: no weather block
+  const moved = !wxPos || Math.abs(wxPos[0] - last.lat) > WX_MOVE_DEG || Math.abs(wxPos[1] - last.lon) > WX_MOVE_DEG;
+  if (wxBusy || (!moved && Date.now() - wxAt < WX_REFRESH_MS)) return;
+  wxBusy = true;
+  const lat = last.lat, lon = last.lon;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lon.toFixed(4) +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover," +
+    "pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto";
+  fetch(url, { signal: ctl.signal })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(j => {
+      if (!j || !j.current) throw new Error("no data");
+      wxPos = [lat, lon]; wxAt = Date.now(); wxOkAt = wxAt;
+      renderWeather(j.current, lat, lon);
+      card.hidden = false;
+    })
+    .catch(() => {
+      wxAt = Date.now() - WX_REFRESH_MS + 60 * 1000;                           // try again in about a minute
+      if (!wxOkAt || Date.now() - wxOkAt > WX_MAX_AGE_MS) card.hidden = true;  // never show stale or made-up weather
+    })
+    .finally(() => { clearTimeout(timer); wxBusy = false; });
+}
+
+/* ---------- history chart (plain canvas) ---------- */
+function prep(cv){
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+const MIN_SPAN = { hs_m: 0.4, tp_s: 4, acc_std_mg: 20, rssi_dbm: 10, snr_db: 6, batt_v: 0.5 };   // smallest y-axis range
+function drawChart(){
+  if ($("viewHistory").hidden) return;   // the chart lives on the History page
+  const { g, w, h } = prep($("chart"));
+  const pts = rows.map(r => ({ t: new Date(r.pc_time_utc).getTime(), v: r[metric] })).filter(p => isNum(p.v));
+  const padL = 42, padR = 8, padT = 8, padB = 22;
+  g.font = "11px Inter,system-ui,sans-serif"; g.fillStyle = cssVar("--muted"); g.strokeStyle = cssVar("--grid"); g.lineWidth = 1;
+  if (pts.length < 2){
+    g.fillText(T("Not enough data for this metric yet."), padL, h / 2);
+    $("chartSub").textContent = ""; return;
+  }
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  // Keep a minimum axis span per metric, so tiny differences (for example a calm buoy, a few mm of Hs) are not
+  // stretched over the whole chart and do not look like big swings.
+  const minSpan = MIN_SPAN[metric] || 1e-6;
+  if (hi - lo < minSpan){
+    const mid = (hi + lo) / 2;
+    lo = mid - minSpan / 2; hi = mid + minSpan / 2;
+    if (metric === "hs_m" || metric === "tp_s" || metric === "acc_std_mg"){ if (lo < 0){ hi -= lo; lo = 0; } }   // these cannot be negative
+  } else {
+    const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+    if ((metric === "hs_m" || metric === "tp_s" || metric === "acc_std_mg") && lo < 0) lo = 0;   // these cannot be negative
+  }
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const X = t => padL + (t - t0) / Math.max(t1 - t0, 1) * (w - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+  for (let i = 0; i <= 4; i++){
+    const v = lo + (hi - lo) * i / 4, y = Y(v);
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+    g.fillText(v.toFixed(hi - lo >= 10 ? 0 : (hi - lo >= 2 ? 1 : 2)), 2, y + 4);
+  }
+  g.fillText(new Date(t0).toLocaleTimeString(), padL, h - 6);
+  const tl = new Date(t1).toLocaleTimeString();
+  g.fillText(tl, w - padR - g.measureText(tl).width, h - 6);
+  // area + line
+  const acc = cssVar("--accent");
+  g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
+  g.lineTo(X(t1), h - padB); g.lineTo(X(t0), h - padB); g.closePath();
+  g.fillStyle = "rgba(15,157,138,.10)"; g.fill();
+  g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)));
+  g.stroke();
+  $("chartSub").textContent = pts.length + T(" readings.") + (metric === "acc_std_mg" ? " " + T("Motion level is a vibration indicator, not wave height.") : "");
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); metric = b.dataset.k; drawChart();
+});
+
+/* ---------- History page: summary + readable table ---------- */
+const HIST_STEP = 25;
+let histShown = HIST_STEP;
+const WAVE_STATUS_TEXT = { NO_DATA: "No wave data", GYRO_NOT_STILL: "Not calibrated", CLIPPING: "Sensor overload",
+  TOO_VIOLENT: "Shaking", CHECK_ATTITUDE: "Tilt check", OUT_OF_RANGE: "Out of range" };
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function seaOf(hs){
+  if (hs < SEA_MODERATE_M) return [T("Calm"), "calm"];
+  if (hs < SEA_ROUGH_M) return [T("Moderate"), "mod"];
+  return [T("Rough"), "rough"];
+}
+function whenText(iso){
+  const d = new Date(iso), now = new Date();
+  const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return d.toDateString() === now.toDateString() ? t : d.toLocaleDateString(LANG === "th" ? "th-TH" : [], { day: "numeric", month: "short" }) + " " + t;
+}
+function spanText(ms){
+  const m = Math.round(ms / 60000);
+  return m < 90 ? m + X(" min", " นาที") : (m / 60).toFixed(1) + X(" hours", " ชั่วโมง");
+}
+function renderHistory(){
+  const list = rows.slice().reverse();                      // newest first
+  const okRows = list.filter(r => isNum(r.hs_m) && r.wave_status === "OK");
+  // summary (valid wave readings only)
+  if (okRows.length){
+    const top = okRows.reduce((a, b) => b.hs_m > a.hs_m ? b : a);
+    const avg = okRows.reduce((a, r) => a + r.hs_m, 0) / okRows.length;
+    $("hsMax").textContent = top.hs_m.toFixed(2);
+    $("hsMaxSub").textContent = X("At ", "เมื่อ ") + whenText(top.pc_time_utc);
+    $("hsAvg").textContent = avg.toFixed(2);
+    $("hsAvgSub").textContent = X("From " + okRows.length + " valid wave readings", "จากค่าคลื่นที่ถูกต้อง " + okRows.length + " รายการ");
+  } else {
+    $("hsMax").textContent = $("hsAvg").textContent = "--";
+    $("hsMaxSub").textContent = ""; $("hsAvgSub").textContent = T("No valid wave readings yet");
+  }
+  if (list.length){
+    const t0 = new Date(list[list.length - 1].pc_time_utc).getTime(), t1 = new Date(list[0].pc_time_utc).getTime();
+    $("histSpan").textContent = spanText(t1 - t0);
+    $("histSpanSub").textContent = list.length + X(" readings · ", " รายการ · ") + whenText(list[list.length - 1].pc_time_utc) + X(" to ", " ถึง ") + whenText(list[0].pc_time_utc);
+  } else { $("histSpan").textContent = "--"; $("histSpanSub").textContent = ""; }
+
+  // table
+  const body = $("histBody");
+  const shown = list.slice(0, histShown);
+  body.innerHTML = shown.map(r => {
+    const ok = isNum(r.hs_m) && r.wave_status === "OK";
+    let status;
+    if (ok) status = '<span class="chip calm">' + T("OK") + '</span>';
+    else if (!r.wave_status) status = '<span class="chip">' + T("No wave data") + '</span>';
+    else status = '<span class="chip mod">' + esc(WAVE_STATUS_TEXT[r.wave_status] ? T(WAVE_STATUS_TEXT[r.wave_status]) : r.wave_status) + '</span>';
+    let sea = '<span class="dim">--</span>';
+    if (ok){ const [t, c] = seaOf(r.hs_m); sea = '<span class="chip ' + c + '">' + t + '</span>'; }
+    const dash = '<span class="dim">–</span>';
+    return "<tr>" +
+      "<td>" + esc(whenText(r.pc_time_utc)) + "</td>" +
+      '<td class="num">' + (ok ? "<b>" + r.hs_m.toFixed(2) + "</b> m" : dash) + "</td>" +
+      '<td class="num">' + (ok && isNum(r.tp_s) ? r.tp_s.toFixed(1) + " s" : dash) + "</td>" +
+      "<td>" + status + "</td><td>" + sea + "</td>" +
+      '<td class="num">' + (r.imu_valid === true && isNum(r.acc_std_mg) ? r.acc_std_mg.toFixed(0) + " mg" : dash) + "</td>" +
+      '<td class="num">' + (isNum(r.rssi_dbm) ? r.rssi_dbm.toFixed(0) + " dBm" : dash) + "</td>" +
+      '<td class="num">' + (r.batt_valid === true && isNum(r.batt_v) ? r.batt_v.toFixed(2) + " V" : dash) + "</td>" +
+      "</tr>";
+  }).join("");
+  $("histSub").textContent = list.length
+    ? X("Showing " + shown.length + " of the last " + list.length + " readings, newest first.", "แสดง " + shown.length + " จาก " + list.length + " รายการล่าสุด เรียงจากใหม่ไปเก่า")
+    : T("No readings yet.");
+  $("histMore").hidden = shown.length >= list.length;
+  const nMore = Math.min(HIST_STEP, list.length - shown.length);
+  $("histMore").textContent = X("Show " + nMore + " more", "แสดงเพิ่มอีก " + nMore + " รายการ");
+}
+$("histMore").addEventListener("click", () => { histShown += HIST_STEP; renderHistory(); });
+
+/* ---------- AI forecast (from the forecasts table) ---------- */
+const FORECAST_POLL_MS = 60000;   // forecasts change once per hour; ask every minute
+const FORECAST_FULL_H = 6;        // hours of data from which the forecast has full accuracy
+const FORECAST_STALE_H = 2.5;     // older than this = still shown, but the age line turns amber
+let fcRows = [], fcError = null;
+
+async function fetchForecasts(){
+  const base = SUPABASE_URL + "/rest/v1/forecasts?select=issued_utc,horizon_h,hs_forecast_m,model_version,created_at";
+  const tail = "&order=issued_utc.desc,created_at.desc,horizon_h.asc&limit=12";
+  const headers = { apikey: SUPABASE_KEY };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  // history_hours may not exist yet (table not updated): then ask again without it
+  let res = await fetch(base + ",history_hours" + tail, { headers, cache: "no-store" });
+  if (res.status === 400) res = await fetch(base + tail, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("unexpected response");
+  return data;
+}
+function latestForecast(list){
+  if (!list.length) return null;
+  const t = list[0].issued_utc;
+  const set = list.filter(r => r.issued_utc === t);
+  return { issued: t, created: set[0].created_at, model: set[0].model_version, hist: set[0].history_hours,
+           h1: set.find(r => r.horizon_h === 1), h3: set.find(r => r.horizon_h === 3) };
+}
+const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function hourRange(issued, h){
+  const s = new Date(issued).getTime() + (h - 1) * 3600e3;
+  return hhmm(s) + "–" + hhmm(s + 3600e3);
+}
+function ageText(ms){
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return X(m + " min ago", m + " นาทีที่แล้ว");
+  const h = Math.floor(m / 60), r = m % 60;
+  return X(h + " h" + (r ? " " + r + " min" : "") + " ago", h + " ชม." + (r ? " " + r + " นาที" : "") + "ที่แล้ว");
+}
+function renderForecast(){
+  const f = latestForecast(fcRows);
+  let show = null, msg, old = false;
+  if (fcError){ msg = X("Forecast could not be loaded (", "โหลดพยากรณ์ไม่ได้ (") + fcError + ")."; }
+  else if (!f){ msg = T("Waiting for the next hourly forecast."); }
+  else {
+    // always show the newest forecast; the age line says how old it is
+    const ageMs = Date.now() - new Date(f.created).getTime();
+    old = ageMs / 3600e3 > FORECAST_STALE_H;
+    show = f;
+    msg = X("Updated ", "อัปเดตเมื่อ ") + ageText(ageMs) + (old ? X(" · waiting for a new forecast.", " · รอพยากรณ์ใหม่") : ".");
+    // limited accuracy: only the newest hours of data were available (e.g. the system was off)
+    if (isNum(f.hist) && f.hist < FORECAST_FULL_H){
+      const left = FORECAST_FULL_H - f.hist;
+      msg += X(" Limited accuracy: only " + f.hist + " h of data so far. Keep the system running about " + left +
+               " more hour" + (left > 1 ? "s" : "") + " for full accuracy.",
+               " ความแม่นยำจำกัด: ตอนนี้มีข้อมูลเพียง " + f.hist + " ชม. เปิดระบบทิ้งไว้อีกประมาณ " + left + " ชั่วโมง เพื่อให้ได้ความแม่นยำเต็มที่");
+    }
+  }
+  $("fcModel").textContent = show ? String(show.model).replace(/-v\d+$/i, "") : "--";   // show "hs-gbr", not the version
+  const put = (valId, timeId, rec, h) => {
+    const ok = show && rec && isNum(rec.hs_forecast_m);
+    $(valId).textContent = ok ? rec.hs_forecast_m.toFixed(2) : "--";
+    $(timeId).textContent = ok ? X("For the hour ", "สำหรับช่วง ") + hourRange(show.issued, h) : "";
+  };
+  put("fc1", "fc1t", show && show.h1, 1);
+  put("fc3", "fc3t", show && show.h3, 3);
+  $("fcSub").textContent = msg;
+  $("fcSub").style.color = old ? cssVar("--warn") : "";
+  drawForecast(show, old);
+}
+function drawForecast(fresh, old){
+  const { g, w, h } = prep($("fc"));
+  g.font = "11px Inter,system-ui,sans-serif"; g.fillStyle = cssVar("--muted"); g.strokeStyle = cssVar("--grid"); g.lineWidth = 1;
+  const last = rows[rows.length - 1];
+  const nowOk = last && isNum(last.hs_m) && last.wave_status === "OK" &&
+                (Date.now() - new Date(last.pc_time_utc).getTime()) < 1800e3;
+  const pts = [];
+  if (nowOk && !old) pts.push({ x: 0, v: last.hs_m, label: "now" });   // an old forecast does not start from the present
+  if (fresh && fresh.h1 && isNum(fresh.h1.hs_forecast_m)) pts.push({ x: 1, v: fresh.h1.hs_forecast_m, label: "+1 h" });
+  if (fresh && fresh.h3 && isNum(fresh.h3.hs_forecast_m)) pts.push({ x: 3, v: fresh.h3.hs_forecast_m, label: "+3 h" });
+  const padL = 42, padR = 30, padT = 14, padB = 22;
+  if (pts.length < 1){ g.fillText(T("No forecast to show yet."), padL, h / 2); return; }
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (hi - lo < 0.5){ const m = (hi + lo) / 2; lo = m - 0.25; hi = m + 0.25; }
+  const pad = (hi - lo) * 0.15; lo = Math.max(0, lo - pad); hi += pad;
+  const X = x => padL + x / 3 * (w - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+  for (let i = 0; i <= 2; i++){
+    const v = lo + (hi - lo) * i / 2, y = Y(v);
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+    g.fillText(v.toFixed(2), 2, y + 4);
+  }
+  const acc = cssVar("--accent");
+  g.strokeStyle = acc; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.v)) : g.moveTo(X(p.x), Y(p.v)));
+  g.stroke();
+  pts.forEach(p => {
+    g.fillStyle = p.label === "now" ? "#9ca3af" : acc;
+    g.beginPath(); g.arc(X(p.x), Y(p.v), 5, 0, 6.2832); g.fill();
+    g.fillStyle = cssVar("--muted");
+    const tx = X(p.x);
+    g.fillText(T(p.label), Math.min(tx - 10, w - padR - 10), h - 6);
+  });
+}
+async function tickForecast(){
+  try { fcRows = await fetchForecasts(); fcError = null; }
+  catch (e){ fcError = e.message; }
+  renderForecast();
+}
+
+/* ---------- polling ---------- */
+async function tick(){
+  try {
+    rows = await fetchRows();
+    $("err").style.display = "none";
+    render();
+    if (!$("viewHistory").hidden) renderHistory();
+  } catch (e){
+    $("err").style.display = "block";
+    $("err").textContent = T("Cannot load data:") + " " + e.message;
+    setStatus("off", T("No connection"));
+  }
+}
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawChart(); renderForecast(); if (map) map.invalidateSize(); }, 120); });
+initMap(); tick(); tickForecast();
+setInterval(tick, POLL_MS);
+setInterval(tickForecast, FORECAST_POLL_MS);
+setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale label fresh
+</script>
+
+<script>
+/* ===== Light / dark switch ===== */
+(function(){
+  const root = document.documentElement, btn = document.getElementById("themeBtn");
+  const META = { dark: "#0a0f1c", light: "#111047" };
+  const current = () => root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  function apply(t, animate){
+    if (animate){ root.classList.add("theme-anim"); clearTimeout(apply.timer); apply.timer = setTimeout(() => root.classList.remove("theme-anim"), 650); }
+    root.setAttribute("data-theme", t);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", META[t]);
+    btn.setAttribute("aria-pressed", String(t === "dark"));
+    btn.setAttribute("aria-label", T(t === "dark" ? "Switch to light mode" : "Switch to dark mode"));
+    window.dispatchEvent(new CustomEvent("bb-theme", { detail: t }));
+    try { if (typeof drawChart === "function") drawChart(); if (typeof renderForecast === "function") renderForecast(); } catch (e) {}
+  }
+  btn.addEventListener("click", () => {
+    const t = current() === "dark" ? "light" : "dark";
+    try { localStorage.setItem("bb-theme", t); } catch (e) {}
+    apply(t, true);
+  });
+  try {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const follow = e => { let saved = null; try { saved = localStorage.getItem("bb-theme"); } catch (x) {} if (!saved) apply(e.matches ? "dark" : "light", true); };
+    mq.addEventListener ? mq.addEventListener("change", follow) : mq.addListener(follow);
+  } catch (e) {}
+  apply(current(), false);
+})();
+
+/* ===== Dashboard / History page switch (the header and the wave animation stay) ===== */
+(function(){
+  const home = document.getElementById("viewHome"), hist = document.getElementById("viewHistory"), btn = document.getElementById("histBtn");
+  function show(){
+    const isHist = location.hash === "#history";
+    const changed = hist.hidden === isHist;
+    home.hidden = isHist; hist.hidden = !isHist;
+    btn.setAttribute("aria-pressed", String(isHist));
+    btn.setAttribute("aria-label", T(isHist ? "Back to dashboard" : "Open history"));
+    btn.title = T(isHist ? "Back to dashboard" : "History");
+    try {
+      if (isHist){ if (typeof renderHistory === "function") renderHistory(); if (typeof drawChart === "function") drawChart(); }
+      else { if (typeof map !== "undefined" && map) map.invalidateSize(); if (typeof renderForecast === "function") renderForecast(); }
+    } catch (e) {}
+    if (changed) window.scrollTo(0, 0);
+  }
+  btn.addEventListener("click", () => { location.hash = location.hash === "#history" ? "" : "#history"; });
+  window.addEventListener("hashchange", show);
+  show();
+})();
+
+/* ===== Language switch (EN / TH): static text is swapped here, dynamic text is redrawn by its own render functions ===== */
+(function(){
+  const btn = document.getElementById("langBtn");
+  const orig = new Map();                                    // text node -> its original English text
+  const SKIP = { SCRIPT: 1, STYLE: 1, svg: 1, SVG: 1, CANVAS: 1 };
+  function swapStatic(){
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (n.parentNode && SKIP[n.parentNode.nodeName]) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes){
+      const had = orig.has(n);
+      const en = had ? orig.get(n) : n.nodeValue;
+      const key = en.trim();
+      if (!key) continue;
+      if (LANG === "th" && TH[key]){
+        if (!had) orig.set(n, en);
+        n.nodeValue = en.replace(key, TH[key]);
+      } else if (had){
+        n.nodeValue = en; orig.delete(n);
+      }
+    }
+  }
+  function loadThaiFont(){
+    if (document.getElementById("thFont")) return;
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.id = "thFont";
+    l.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap";
+    document.head.appendChild(l);
+  }
+  function labels(){
+    const theme = document.documentElement.getAttribute("data-theme") === "dark";
+    const tb = document.getElementById("themeBtn");
+    if (tb) tb.setAttribute("aria-label", T(theme ? "Switch to light mode" : "Switch to dark mode"));
+    const hist = location.hash === "#history", hb = document.getElementById("histBtn");
+    hb.setAttribute("aria-label", T(hist ? "Back to dashboard" : "Open history"));
+    hb.title = T(hist ? "Back to dashboard" : "History");
+    btn.setAttribute("aria-label", X("Change language", "เปลี่ยนภาษา"));
+  }
+  function apply(){
+    document.documentElement.lang = LANG;
+    if (LANG === "th") loadThaiFont();
+    swapStatic(); labels();
+    try {
+      if (rows.length) render();
+      renderForecast();
+      if (!document.getElementById("viewHistory").hidden) renderHistory();
+      if (wxLast && !document.getElementById("wxCard").hidden) renderWeather(wxLast[0], wxLast[1], wxLast[2]);
+      drawChart();
+    } catch (e) {}
+  }
+  btn.addEventListener("click", () => {
+    LANG = LANG === "th" ? "en" : "th";
+    try { localStorage.setItem("bb-lang", LANG); } catch (e) {}
+    apply();
+  });
+  if (LANG === "th") apply(); else labels();
+})();
+
+/* ===== Wave background (three.js, optional: the page works without it) ===== */
+window.addEventListener("load", function(){
+  const cv = document.getElementById("waveCanvas"), box = document.getElementById("heroBg");
+  if (!cv || !box) return;
+  if (typeof THREE === "undefined"){ box.classList.add("nowebgl"); return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "low-power" }); }
+  catch (e) { box.classList.add("nowebgl"); return; }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = innerWidth < 640;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 2.5, 1, 1000);
+  camera.position.set(0, 40, 85); camera.lookAt(0, 12, 0);
+
+  const geo = new THREE.PlaneGeometry(520, 240, small ? 70 : 130, small ? 32 : 60);
+  geo.rotateX(-Math.PI / 2);
+
+  const PALETTE = {
+    light: { deep: new THREE.Color(0.74, 0.86, 0.95), surf: new THREE.Color(0.20, 0.58, 0.80), alpha: 0.55 },
+    dark:  { deep: new THREE.Color(0.03, 0.10, 0.22), surf: new THREE.Color(0.10, 0.60, 0.68), alpha: 0.62 }
+  };
+  const themeNow = () => document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const start = PALETTE[themeNow()];
+  const U = { uTime: { value: 0 }, uDeep: { value: start.deep.clone() }, uSurf: { value: start.surf.clone() }, uAlpha: { value: start.alpha } };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: U, wireframe: true, transparent: true, depthWrite: false,
+    vertexShader: `
+      uniform float uTime; varying float vElev; varying float vFade;
+      void main(){
+        vec4 p = modelMatrix * vec4(position, 1.0);
+        float e = sin(p.x * 0.055 + uTime) * 2.4 + cos(p.z * 0.05 + uTime * 0.8) * 1.9
+                + sin(p.x * 0.14 + p.z * 0.14 + uTime * 1.2) * 0.5;
+        p.y += e; vElev = e;
+        vec4 v = viewMatrix * p;
+        float depthFade = 1.0 - smoothstep(110.0, 215.0, -v.z);
+        float sideFade  = 1.0 - smoothstep(190.0, 255.0, abs(p.x));
+        vFade = depthFade * sideFade;
+        gl_Position = projectionMatrix * v;
+      }`,
+    fragmentShader: `
+      uniform vec3 uDeep; uniform vec3 uSurf; uniform float uAlpha; varying float vElev; varying float vFade;
+      void main(){
+        float k = clamp((vElev + 4.8) / 9.6, 0.0, 1.0);
+        gl_FragColor = vec4(mix(uDeep, uSurf, k), uAlpha * vFade);
+      }`
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+
+  function size(){
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (!running) draw();
+  }
+  function draw(){ renderer.render(scene, camera); }
+
+  // colours glide toward the palette of the current theme (no jump when the switch is pressed)
+  function glide(dt){
+    const t = PALETTE[themeNow()], k = 1 - Math.exp(-dt * 5);
+    U.uDeep.value.lerp(t.deep, k); U.uSurf.value.lerp(t.surf, k); U.uAlpha.value += (t.alpha - U.uAlpha.value) * k;
+  }
+  let running = false, raf = 0, last = 0, tsec = 0;
+  function frame(now){
+    if (!running) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    tsec += dt * 0.55;                    // slow, calm motion
+    U.uTime.value = tsec; glide(dt); draw();
+    raf = requestAnimationFrame(frame);
+  }
+  function play(){ if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function pause(){ running = false; cancelAnimationFrame(raf); }
+  let inView = true;
+  const sync = () => (inView && !document.hidden) ? play() : pause();
+  document.addEventListener("visibilitychange", sync);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; sync(); }).observe(box);
+
+  window.addEventListener("bb-theme", () => {      // static mode (reduced motion): jump to the new colours once
+    if (reduce){ const t = PALETTE[themeNow()]; U.uDeep.value.copy(t.deep); U.uSurf.value.copy(t.surf); U.uAlpha.value = t.alpha; draw(); }
+  });
+  "ResizeObserver" in window ? new ResizeObserver(size).observe(box) : window.addEventListener("resize", size);
+  U.uTime.value = 1.5; size(); draw(); sync();
+});
+</script>
+</body>
+</html>
