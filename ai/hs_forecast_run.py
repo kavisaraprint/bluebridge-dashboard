@@ -83,7 +83,34 @@ def latest_features(hourly):
     return (None if row.isna().any(axis=None) else row), run
 
 
-def forecast(rows, model_dir=".", now=None):
+def print_explanation(hourly, row, history_h, model_dir):
+    """Print what went into the model and which inputs it relies on (log only, nothing is saved).
+
+    The weights are the model's GLOBAL feature importance (how much each input is used across all its trees
+    in training). They are not a per-forecast explanation and say nothing about accuracy."""
+    print("=" * 66)
+    print("AI INPUT -> WEIGHT -> ANSWER   (data stands behind the forecast: %d of %d h)" % (history_h, F.WINDOW_HOURS))
+    print("Hourly window (median of OK readings; nan = no data in that hour):")
+    for ts, r in hourly.iterrows():
+        print("  %s UTC   Hs %s m   Tp %s s" % (ts.strftime("%m-%d %H:%M"),
+              "nan" if pd.isna(r["hs"]) else "%.2f" % r["hs"], "nan" if pd.isna(r["tp"]) else "%.1f" % r["tp"]))
+    last_hs = float(row["hs_lag0"].iloc[0])
+    for h in F.HORIZONS:
+        bundle = joblib.load(os.path.join(model_dir, f"hs_model_{h}h.joblib"))
+        model, names = bundle["model"], bundle["features"]
+        value = float(model.predict(row[names])[0])
+        imp = model.feature_importances_
+        print("-" * 66)
+        print("+%d h model (%s):" % (h, bundle["version"]))
+        print("  %-10s %10s %9s   %s" % ("input", "value", "weight", ""))
+        for i in sorted(range(len(names)), key=lambda k: -imp[k]):
+            print("  %-10s %10.3f %8.1f%%   %s" % (names[i], float(row[names[i]].iloc[0]), imp[i] * 100, "#" * int(round(imp[i] * 40))))
+        print("  ANSWER: Hs in %d h = %.3f m   (latest Hs now %.3f m, change %+.3f m)" % (h, max(value, 0.0), last_hs, max(value, 0.0) - last_hs))
+    print("Weights = global importance from training, not a per-forecast explanation and not a measure of accuracy.")
+    print("=" * 66)
+
+
+def forecast(rows, model_dir=".", now=None, explain=False):
     if not rows:
         return []   # no OK readings at all in the fetched window (for example the buoy is off): no forecast
     hourly = F.hourly_from_readings(rows)
@@ -98,6 +125,11 @@ def forecast(rows, model_dir=".", now=None):
     row, history_h = latest_features(hourly)
     if row is None:
         return []
+    if explain:
+        try:
+            print_explanation(hourly, row, history_h, model_dir)
+        except Exception as err:   # the explanation is log-only: never let it stop the forecast
+            print("explanation skipped:", err)
     issued = hourly.index[-1] + pd.Timedelta(hours=1)
     out = []
     for h in F.HORIZONS:
@@ -137,7 +169,7 @@ def save_forecasts(cfg, items):
 def main():
     cfg = load_config()
     try:
-        items = forecast(fetch_readings(cfg, F.WINDOW_HOURS + 2))
+        items = forecast(fetch_readings(cfg, F.WINDOW_HOURS + 2), explain=True)
         if not items:
             print("no forecast: no valid readings in the current hour (buoy off or not sending)")
             return
