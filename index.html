@@ -408,6 +408,20 @@ const HISTORY_N = 200;    // number of rows to load
 const STALE_S   = 60;     // older than this = STALE
 const OFFLINE_S = 600;    // older than this = OFFLINE
 
+/* Why the buoy did not validate a wave reading (limits come from the transmitter firmware). */
+function waveReason(st){
+  switch (st){
+    case "TOO_VIOLENT": return X("It may be shaking, not waves: vertical acceleration (RMS) is above 300 mg.",
+                                 "อาจเป็นการเขย่า ไม่ใช่คลื่น: ความเร่งแนวดิ่ง (RMS) เกิน 300 mg");
+    case "CLIPPING": return X("It may be shaking or a knock: peak acceleration is above 1.9 g (sensor limit ±2 g).",
+                              "อาจเป็นการเขย่าหรือกระแทก: ความเร่งสูงสุดเกิน 1.9 g (เซนเซอร์วัดได้ ±2 g)");
+    case "CHECK_ATTITUDE": return X("Tilt estimate is unreliable: gyro and accelerometer differ by more than 10°.",
+                                    "การประมาณการเอียงไม่น่าเชื่อถือ: ไจโรกับตัวเร่งต่างกันเกิน 10°");
+    case "OUT_OF_RANGE": return X("Not plausible: wave height is above 15 m.", "ไม่สมเหตุสมผล: ความสูงคลื่นเกิน 15 ม.");
+    case "GYRO_NOT_STILL": return X("The gyro was not calibrated while still at start-up.", "ไจโรไม่ได้ปรับเทียบขณะนิ่งตอนเปิดเครื่อง");
+    default: return String(st);
+  }
+}
 /* Sea condition: wave height (m) limits, from the WMO sea state scale. */
 const SEA_MODERATE_M = 1.25;   // WMO sea state scale: below 1.25 m = calm to slight
 const SEA_ROUGH_M    = 2.5;    // 2.5 m and above = rough or higher
@@ -442,7 +456,7 @@ const TH = {
   "Time":"เวลา", "Wave height":"ความสูงคลื่น", "Period":"คาบคลื่น", "Wave status":"สถานะคลื่น", "Sea":"ทะเล", "Motion":"การสั่น", "Signal":"สัญญาณ", "Battery":"แบตเตอรี่",
   "Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics":"วิทยาลัยเทคนิคพัทลุง (PTL) · แผนกวิชาอิเล็กทรอนิกส์ / เมคคาทรอนิกส์และหุ่นยนต์",
   "LOW MOTION":"สั่นน้อย", "MODERATE MOTION":"สั่นปานกลาง", "HIGH MOTION":"สั่นมาก", "NO IMU DATA":"ไม่มีข้อมูลเซนเซอร์", "NO WAVE DATA":"ไม่มีข้อมูลคลื่น",
-  "OK":"ปกติ", "CALM":"สงบ", "MODERATE":"ปานกลาง", "ROUGH":"คลื่นแรง", "LOW RISK":"เสี่ยงต่ำ", "MEDIUM RISK":"เสี่ยงปานกลาง", "HIGH RISK":"เสี่ยงสูง",
+  "OK":"ปกติ", "NOT VERIFIED":"ยังไม่ผ่านการตรวจสอบ", "CALM":"สงบ", "MODERATE":"ปานกลาง", "ROUGH":"คลื่นแรง", "LOW RISK":"เสี่ยงต่ำ", "MEDIUM RISK":"เสี่ยงปานกลาง", "HIGH RISK":"เสี่ยงสูง",
   "Calm":"สงบ", "Moderate":"ปานกลาง", "Rough":"คลื่นแรง",
   "The buoy has not sent wave results yet.":"ทุ่นยังไม่ส่งผลคลื่น",
   "Low risk · waves below 1.25 m (calm to slight).":"เสี่ยงต่ำ · คลื่นต่ำกว่า 1.25 ม. (ทะเลสงบถึงคลื่นเล็กน้อย)",
@@ -533,7 +547,10 @@ function render(){
 
   // wave height: shown only when the buoy reports a valid result (never invented)
   const waveOk = isNum(last.hs_m) && last.wave_status === "OK";
-  $("hs").textContent = waveOk ? last.hs_m.toFixed(2) : "--";
+  // A number that the buoy computed but did NOT validate (status is not OK): shown dimmed, with the reason.
+  const waveRaw = isNum(last.hs_m) && last.wave_status && last.wave_status !== "OK" && last.wave_status !== "NO_DATA";
+  $("hs").textContent = (waveOk || waveRaw) ? last.hs_m.toFixed(2) : "--";
+  $("hs").style.opacity = waveRaw ? "0.55" : "";
   const wc = $("waveChip");
   if (!last.wave_status && (!("hs_m" in last) || last.hs_m === null)){
     wc.textContent = T("NO WAVE DATA"); wc.className = "chip";
@@ -541,6 +558,9 @@ function render(){
   } else if (waveOk){
     wc.textContent = T("OK"); wc.className = "chip calm";
     $("waveSub").textContent = X("Peak period ", "คาบคลื่นหลัก ") + fmt(last.tp_s, 1, " s") + ".";
+  } else if (waveRaw){
+    wc.textContent = T("NOT VERIFIED"); wc.className = "chip mod";
+    $("waveSub").textContent = X("Not verified, shown for information only. ", "ยังไม่ผ่านการตรวจสอบ แสดงเพื่อข้อมูลเท่านั้น ") + waveReason(last.wave_status);
   } else {
     wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
     $("waveSub").textContent = X("Reading not reliable right now (", "ค่าที่อ่านได้ยังไม่น่าเชื่อถือในขณะนี้ (") + (last.wave_status || "unknown") + ").";
