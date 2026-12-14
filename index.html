@@ -568,7 +568,8 @@ function render(){
 
   // sea condition: from the measured Hs only (WMO sea state scale), never from a guess
   const sc = $("seaChip");
-  if (waveOk){
+  $("seaLevel").style.opacity = (waveRaw && !waveOk) ? "0.55" : "";
+  if (waveOk || waveRaw){
     const hsv = last.hs_m;
     let lvl, cls, note;
     if (hsv < SEA_MODERATE_M){ lvl = "CALM"; cls = "calm"; note = "Low risk · waves below 1.25 m (calm to slight)."; }
@@ -577,7 +578,7 @@ function render(){
     $("seaLevel").textContent = T(lvl);
     sc.textContent = T(cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK"));
     sc.className = "chip " + cls;
-    $("seaSub").textContent = T(note);
+    $("seaSub").textContent = T(note) + (waveOk ? "" : X(" Not verified: based on an unverified wave height.", " ยังไม่ผ่านการตรวจสอบ: คำนวณจากความสูงคลื่นที่ยังไม่ผ่านการตรวจสอบ"));
   } else {
     $("seaLevel").textContent = "--";
     sc.textContent = T("NO DATA"); sc.className = "chip";
