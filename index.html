@@ -667,7 +667,9 @@ function render(){
 }
 
 /* ---------- map ---------- */
-let map, marker, mapCentered = false;
+let map, marker, mapCentered = false, deployMarker = null, deployCentered = false;
+// Fixed deployment point chosen by the team. It is NOT a GPS reading and is drawn differently from the live GPS marker.
+const DEPLOY_POINT = [7.62575, 100.15906];
 function initMap(){
   if (typeof L === "undefined"){ $("mapSub").textContent = T("Map library could not load."); return; }
   map = L.map("map");
@@ -681,17 +683,25 @@ function initMap(){
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, maxNativeZoom: 18
   }).addTo(map);
+  // Fixed station position (7.62575, 100.15906): drawn like the buoy marker, without a permanent label. It is the
+  // configured mooring position, not a GPS reading; a real GPS fix replaces it as soon as the buoy reports one.
+  deployMarker = L.circleMarker(DEPLOY_POINT, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
 }
 function updateMap(gpsOk){
   if (!map) return;
+  const depTxt = X("Deployment point (fixed, set by the team)", "จุดวางทุ่น (ตำแหน่งที่ตั้งไว้ ไม่ใช่ GPS)");
   const pts = rows.filter(r => r.gps_valid === true && isNum(r.lat) && isNum(r.lon)).map(r => [r.lat, r.lon]);
-  $("mapMsg").style.display = pts.length ? "none" : "flex";
+  $("mapMsg").style.display = "none";      // the fixed deployment point is always on the map, so no blocking message
   if (!pts.length){
     if (marker){ map.removeLayer(marker); marker = null; }
-    $("mapSub").textContent = "";
+    if (deployMarker && !map.hasLayer(deployMarker)) deployMarker.addTo(map);
+    if (!deployCentered){ map.setView(DEPLOY_POINT, 16); deployCentered = true; }
+    $("mapSub").textContent = depTxt + " " + DEPLOY_POINT[0].toFixed(5) + ", " + DEPLOY_POINT[1].toFixed(5) + ". " +
+      X("No GPS fix yet, so the buoy's live position is not shown.", "ทุ่นยังไม่มีสัญญาณ GPS จึงยังไม่แสดงตำแหน่งจริงของทุ่น");
     return;
   }
   const p = pts[pts.length - 1];
+  if (deployMarker && map.hasLayer(deployMarker)) map.removeLayer(deployMarker);   // a real GPS position replaces the fixed one
   if (!marker) marker = L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
   else marker.setLatLng(p);
   if (!mapCentered){ map.setView(p, 16); mapCentered = true; }
@@ -718,6 +728,7 @@ function compass(deg){
   return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg / 22.5) % 16];
 }
 function renderWeather(c, lat, lon){
+  const atStation = lat === DEPLOY_POINT[0] && lon === DEPLOY_POINT[1];
   const n = (v, d) => isNum(v) ? v.toFixed(d) : "--";
   wxLast = [c, lat, lon];
   $("wxCond").textContent  = WX_CODES[c.weather_code] ? T(WX_CODES[c.weather_code]) : "--";
@@ -731,12 +742,12 @@ function renderWeather(c, lat, lon){
   $("wxHum").textContent   = n(c.relative_humidity_2m, 0);
   $("wxPres").textContent  = n(c.pressure_msl, 0);
   const t = typeof c.time === "string" && c.time.length >= 16 ? c.time.slice(11, 16) : "";
-  $("wxNote").textContent = X("Weather model data for the buoy's position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งของทุ่น (") + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
+  $("wxNote").textContent = (atStation ? X("Weather model data for the station position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งสถานี (") : X("Weather model data for the buoy's position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งของทุ่น (")) + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
     (t ? X(", local time ", " เวลาท้องถิ่น ") + t : "") + X(". Not measured by the buoy. Source: Open-Meteo.", " ไม่ได้วัดโดยทุ่น แหล่งข้อมูล: Open-Meteo");
 }
 function updateWeather(gpsOk, last){
   const card = $("wxCard");
-  if (!gpsOk){ card.hidden = true; wxPos = null; wxOkAt = 0; return; }     // no real fix: no weather block
+  if (!gpsOk) last = { lat: DEPLOY_POINT[0], lon: DEPLOY_POINT[1] };       // no fix: use the fixed station position
   const moved = !wxPos || Math.abs(wxPos[0] - last.lat) > WX_MOVE_DEG || Math.abs(wxPos[1] - last.lon) > WX_MOVE_DEG;
   if (wxBusy || (!moved && Date.now() - wxAt < WX_REFRESH_MS)) return;
   wxBusy = true;
