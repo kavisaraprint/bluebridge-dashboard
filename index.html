@@ -169,6 +169,19 @@ html[data-theme="dark"] .themebtn .moon{opacity:0;transform:rotate(70deg) scale(
 /* ===== History page ===== */
 .histbtn[aria-pressed="true"]{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
 .histbtn svg{width:17px;height:17px}
+/* ---------- Settings page ---------- */
+.setbtn[aria-pressed="true"]{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.84rem;color:var(--muted)}
+.field input{font:inherit;font-size:1.05rem;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;max-width:220px}
+.field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.field input.bad{border-color:var(--bad)}
+.bands{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.setrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.setrow button{font:inherit;font-size:.84rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
+.setrow button:hover{border-color:var(--border-strong)}
+.setrow button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 .statgrid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:var(--gap)}
 .tablewrap{overflow-x:auto;margin-top:6px;border:1px solid var(--border);border-radius:10px}
 table.hist{width:100%;border-collapse:collapse;font-size:.86rem;white-space:nowrap}
@@ -235,6 +248,9 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
         <span id="battV">-- V</span>
       </span>
       <button id="langBtn" class="langbtn" type="button" aria-label="Change language" title="Language / ภาษา"><span data-l="en">EN</span><span data-l="th">TH</span></button>
+      <button id="setBtn" class="themebtn setbtn" type="button" aria-pressed="false" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </button>
       <button id="histBtn" class="themebtn histbtn" type="button" aria-pressed="false" aria-label="Open history" title="History">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>
       </button>
@@ -349,6 +365,28 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   </section>
   </div>
 
+  <div id="viewSettings" hidden>
+  <!-- Settings -->
+  <section class="card full">
+    <h2>Settings</h2>
+    <p class="note">Sea condition limits: the wave height (Hs) at which the Sea condition card changes level. They are saved in this browser only.</p>
+    <div class="setgrid">
+      <label class="field"><span>Medium risk starts at (m)</span><input id="setMod" type="number" inputmode="decimal" step="0.05" min="0.05" max="14"></label>
+      <label class="field"><span>High risk starts at (m)</span><input id="setRough" type="number" inputmode="decimal" step="0.05" min="0.1" max="15"></label>
+    </div>
+    <div id="setBands" class="bands"></div>
+    <div class="setrow">
+      <button id="setDemo" type="button">Demo limits (0.2 / 0.3 m)</button>
+      <button id="setStd" type="button">Standard limits (1.25 / 2.5 m)</button>
+    </div>
+    <div id="setMsg" class="note"></div>
+    <div class="setgrid">
+      <label class="field"><span>Try a wave height (m)</span><input id="setTry" type="number" inputmode="decimal" step="0.05" min="0" value="0.25"></label>
+      <div class="field"><span>Result</span><div id="setTryRes"></div></div>
+    </div>
+  </section>
+  </div>
+
   <div id="viewHistory" hidden>
   <!-- History -->
   <section class="card full">
@@ -426,9 +464,16 @@ function waveReason(st){
    SEA_DEMO = false: WMO sea state scale (below 1.25 m calm to slight, 2.5 m and above rough or higher).
    SEA_DEMO = true : DEMONSTRATION scale with very low limits, so a small wave made by hand shows every level.
                      The page says "Demo scale" next to the level. Set it back to false for real use. */
-const SEA_DEMO = true;
-const SEA_MODERATE_M = SEA_DEMO ? 0.2 : 1.25;
-const SEA_ROUGH_M    = SEA_DEMO ? 0.3 : 2.5;
+const SEA_DEMO = false;                // default limits while nothing is saved in the Settings page
+const SEA_STD = [1.25, 2.5];           // standard limits
+const SEA_DEMO_LIMITS = [0.2, 0.3];    // demonstration limits
+let SEA_MODERATE_M = SEA_DEMO ? SEA_DEMO_LIMITS[0] : SEA_STD[0];
+let SEA_ROUGH_M    = SEA_DEMO ? SEA_DEMO_LIMITS[1] : SEA_STD[1];
+try {
+  const sv = JSON.parse(localStorage.getItem("bb-sea") || "null");
+  if (sv && isFinite(sv.mod) && isFinite(sv.rough) && sv.mod > 0 && sv.rough > sv.mod && sv.rough <= 15){ SEA_MODERATE_M = sv.mod; SEA_ROUGH_M = sv.rough; }
+} catch (e) {}
+const seaIsStd = () => SEA_MODERATE_M === SEA_STD[0] && SEA_ROUGH_M === SEA_STD[1];
 const MOTION_MODERATE = 60;
 const MOTION_ROUGH    = 150;
 
@@ -459,6 +504,11 @@ const TH = {
   "Time":"เวลา", "Wave height":"ความสูงคลื่น", "Period":"คาบคลื่น", "Wave status":"สถานะคลื่น", "Sea":"ทะเล", "Motion":"การสั่น", "Signal":"สัญญาณ", "Battery":"แบตเตอรี่",
   "Phatthalung Technical College (PTL) · Department of Electronics / Mechatronics and Robotics":"วิทยาลัยเทคนิคพัทลุง (PTL) · แผนกวิชาอิเล็กทรอนิกส์ / เมคคาทรอนิกส์และหุ่นยนต์",
   "LOW MOTION":"สั่นน้อย", "MODERATE MOTION":"สั่นปานกลาง", "HIGH MOTION":"สั่นมาก", "NO IMU DATA":"ไม่มีข้อมูลเซนเซอร์", "NO WAVE DATA":"ไม่มีข้อมูลคลื่น",
+  "Settings":"ตั้งค่า", "Open settings":"เปิดหน้าตั้งค่า",
+  "Sea condition limits: the wave height (Hs) at which the Sea condition card changes level. They are saved in this browser only.":"เกณฑ์สภาพทะเล: ความสูงคลื่น (Hs) ที่ทำให้การ์ดสภาพทะเลเปลี่ยนระดับ บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น",
+  "Medium risk starts at (m)":"เสี่ยงปานกลางเริ่มที่ (ม.)", "High risk starts at (m)":"เสี่ยงสูงเริ่มที่ (ม.)",
+  "Demo limits (0.2 / 0.3 m)":"เกณฑ์สาธิต (0.2 / 0.3 ม.)", "Standard limits (1.25 / 2.5 m)":"เกณฑ์มาตรฐาน (1.25 / 2.5 ม.)",
+  "Try a wave height (m)":"ลองใส่ความสูงคลื่น (ม.)", "Result":"ผลลัพธ์",
   "OK":"ปกติ", "NOT VERIFIED":"ยังไม่ผ่านการตรวจสอบ", "CALM":"สงบ", "MODERATE":"ปานกลาง", "ROUGH":"คลื่นแรง", "LOW RISK":"เสี่ยงต่ำ", "MEDIUM RISK":"เสี่ยงปานกลาง", "HIGH RISK":"เสี่ยงสูง",
   "Calm":"สงบ", "Moderate":"ปานกลาง", "Rough":"คลื่นแรง",
   "The buoy has not sent wave results yet.":"ทุ่นยังไม่ส่งผลคลื่น",
@@ -579,7 +629,7 @@ function render(){
     if (hsv < a){ lvl = "CALM"; cls = "calm"; note = X("Low risk · waves below " + a + " m.", "เสี่ยงต่ำ · คลื่นต่ำกว่า " + a + " ม."); }
     else if (hsv < b){ lvl = "MODERATE"; cls = "mod"; note = X("Medium risk · waves " + a + "–" + b + " m.", "เสี่ยงปานกลาง · คลื่นสูง " + a + "–" + b + " ม."); }
     else { lvl = "ROUGH"; cls = "rough"; note = X("High risk · waves " + b + " m or more.", "เสี่ยงสูง · คลื่นสูง " + b + " ม. ขึ้นไป"); }
-    if (SEA_DEMO) note += X(" Demo scale (not the real sea-state limits).", " เกณฑ์สำหรับสาธิต (ไม่ใช่เกณฑ์สภาพทะเลจริง)");
+    if (!seaIsStd()) note += X(" Custom limits (not the standard sea-state limits).", " เกณฑ์ที่ตั้งเอง (ไม่ใช่เกณฑ์สภาพทะเลมาตรฐาน)");
     $("seaLevel").textContent = T(lvl);
     sc.textContent = T(cls === "calm" ? "LOW RISK" : (cls === "mod" ? "MEDIUM RISK" : "HIGH RISK"));
     sc.className = "chip " + cls;
@@ -996,24 +1046,68 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
   apply(current(), false);
 })();
 
-/* ===== Dashboard / History page switch (the header and the wave animation stay) ===== */
+/* ===== Dashboard / History / Settings page switch (the header and the wave animation stay) ===== */
+function seaLevelOf(hs){ return hs < SEA_MODERATE_M ? ["CALM","calm","LOW RISK"] : (hs < SEA_ROUGH_M ? ["MODERATE","mod","MEDIUM RISK"] : ["ROUGH","rough","HIGH RISK"]); }
+function renderSettings(){
+  const a = SEA_MODERATE_M, b = SEA_ROUGH_M;
+  const mod = $("setMod"), rough = $("setRough");
+  if (document.activeElement !== mod) mod.value = a;
+  if (document.activeElement !== rough) rough.value = b;
+  $("setBands").innerHTML =
+    '<span class="chip calm">' + esc(T("Calm")) + ' · ' + esc(X("below ", "ต่ำกว่า ")) + a + ' m</span>' +
+    '<span class="chip mod">' + esc(T("Moderate")) + ' · ' + a + '–' + b + ' m</span>' +
+    '<span class="chip rough">' + esc(T("Rough")) + ' · ' + b + ' m ' + esc(X("or more", "ขึ้นไป")) + '</span>';
+  const t = parseFloat($("setTry").value);
+  if (isFinite(t) && t >= 0){ const L = seaLevelOf(t); $("setTryRes").innerHTML = '<span class="chip ' + L[1] + '">' + esc(T(L[0])) + ' · ' + esc(T(L[2])) + '</span>'; }
+  else $("setTryRes").textContent = "--";
+  $("setMsg").textContent = seaIsStd() ? X("Standard limits are in use.", "ใช้เกณฑ์มาตรฐานอยู่")
+                                       : X("Custom limits are in use. The Sea condition card says so.", "ใช้เกณฑ์ที่ตั้งเอง การ์ดสภาพทะเลจะแจ้งไว้");
+  $("setMsg").style.color = "";
+}
+function saveSea(mod, rough){
+  if (!(isFinite(mod) && isFinite(rough) && mod > 0 && rough > mod && rough <= 15)) return false;
+  SEA_MODERATE_M = mod; SEA_ROUGH_M = rough;
+  try { localStorage.setItem("bb-sea", JSON.stringify({ mod, rough })); } catch (e) {}
+  try { if (rows.length) render(); if (!$("viewHistory").hidden) renderHistory(); } catch (e) {}
+  renderSettings();
+  return true;
+}
 (function(){
-  const home = document.getElementById("viewHome"), hist = document.getElementById("viewHistory"), btn = document.getElementById("histBtn");
+  const home = document.getElementById("viewHome"), hist = document.getElementById("viewHistory"), setv = document.getElementById("viewSettings");
+  const hbtn = document.getElementById("histBtn"), sbtn = document.getElementById("setBtn");
+  let prev = "";
+  const viewOf = () => location.hash === "#history" ? "history" : (location.hash === "#settings" ? "settings" : "home");
   function show(){
-    const isHist = location.hash === "#history";
-    const changed = hist.hidden === isHist;
-    home.hidden = isHist; hist.hidden = !isHist;
-    btn.setAttribute("aria-pressed", String(isHist));
-    btn.setAttribute("aria-label", T(isHist ? "Back to dashboard" : "Open history"));
-    btn.title = T(isHist ? "Back to dashboard" : "History");
+    const v = viewOf();
+    const changed = v !== prev; prev = v;
+    home.hidden = v !== "home"; hist.hidden = v !== "history"; setv.hidden = v !== "settings";
+    hbtn.setAttribute("aria-pressed", String(v === "history"));
+    hbtn.setAttribute("aria-label", T(v === "history" ? "Back to dashboard" : "Open history"));
+    hbtn.title = T(v === "history" ? "Back to dashboard" : "History");
+    sbtn.setAttribute("aria-pressed", String(v === "settings"));
+    sbtn.setAttribute("aria-label", T(v === "settings" ? "Back to dashboard" : "Open settings"));
+    sbtn.title = T(v === "settings" ? "Back to dashboard" : "Settings");
     try {
-      if (isHist){ if (typeof renderHistory === "function") renderHistory(); if (typeof drawChart === "function") drawChart(); }
+      if (v === "history"){ if (typeof renderHistory === "function") renderHistory(); if (typeof drawChart === "function") drawChart(); }
+      else if (v === "settings"){ renderSettings(); }
       else { if (typeof map !== "undefined" && map) map.invalidateSize(); if (typeof renderForecast === "function") renderForecast(); }
     } catch (e) {}
     if (changed) window.scrollTo(0, 0);
   }
-  btn.addEventListener("click", () => { location.hash = location.hash === "#history" ? "" : "#history"; });
+  hbtn.addEventListener("click", () => { location.hash = location.hash === "#history" ? "" : "#history"; });
+  sbtn.addEventListener("click", () => { location.hash = location.hash === "#settings" ? "" : "#settings"; });
   window.addEventListener("hashchange", show);
+  const onEdit = () => {
+    const m = parseFloat($("setMod").value), r = parseFloat($("setRough").value);
+    const ok = saveSea(m, r);
+    $("setMod").classList.toggle("bad", !ok); $("setRough").classList.toggle("bad", !ok);
+    if (!ok){ $("setMsg").textContent = X("Enter two numbers: the high-risk limit must be larger than the medium-risk limit (up to 15 m).",
+      "ใส่ตัวเลขสองค่า โดยเกณฑ์เสี่ยงสูงต้องมากกว่าเกณฑ์เสี่ยงปานกลาง (ไม่เกิน 15 ม.)"); $("setMsg").style.color = "var(--bad)"; }
+  };
+  $("setMod").addEventListener("input", onEdit); $("setRough").addEventListener("input", onEdit);
+  $("setTry").addEventListener("input", renderSettings);
+  $("setDemo").addEventListener("click", () => { saveSea(SEA_DEMO_LIMITS[0], SEA_DEMO_LIMITS[1]); $("setMod").value = SEA_MODERATE_M; $("setRough").value = SEA_ROUGH_M; $("setMod").classList.remove("bad"); $("setRough").classList.remove("bad"); });
+  $("setStd").addEventListener("click", () => { saveSea(SEA_STD[0], SEA_STD[1]); $("setMod").value = SEA_MODERATE_M; $("setRough").value = SEA_ROUGH_M; $("setMod").classList.remove("bad"); $("setRough").classList.remove("bad"); });
   show();
 })();
 
@@ -1052,6 +1146,9 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
     const hist = location.hash === "#history", hb = document.getElementById("histBtn");
     hb.setAttribute("aria-label", T(hist ? "Back to dashboard" : "Open history"));
     hb.title = T(hist ? "Back to dashboard" : "History");
+    const sett = location.hash === "#settings", sb = document.getElementById("setBtn");
+    sb.setAttribute("aria-label", T(sett ? "Back to dashboard" : "Open settings"));
+    sb.title = T(sett ? "Back to dashboard" : "Settings");
     btn.setAttribute("aria-label", X("Change language", "เปลี่ยนภาษา"));
   }
   function apply(){
@@ -1062,6 +1159,7 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
       if (rows.length) render();
       renderForecast();
       if (!document.getElementById("viewHistory").hidden) renderHistory();
+      if (!document.getElementById("viewSettings").hidden) renderSettings();
       if (wxLast && !document.getElementById("wxCard").hidden) renderWeather(wxLast[0], wxLast[1], wxLast[2]);
       drawChart();
     } catch (e) {}
