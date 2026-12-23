@@ -592,10 +592,10 @@ function render(){
     $("gpsSub").textContent = X("Satellites ", "ดาวเทียม ") + (last.satellites ?? "--") + " · " +
       fmt(last.speed_kmh, 1, " km/h") + " · " + X("altitude ", "ความสูง ") + fmt(last.alt_m, 0, " m") + " (±10 m)";
   } else {
-    $("gpsMain").className = "value sm bad";
-    $("gpsMain").textContent = T("NO GPS FIX");
-    $("gpsSub").textContent = X("Satellites " + (last.satellites ?? 0) + ". Position hidden until a real fix (needs open sky).",
-      "ดาวเทียม " + (last.satellites ?? 0) + " ดวง ซ่อนตำแหน่งไว้จนกว่าจะได้ตำแหน่งจริง (ต้องอยู่กลางแจ้ง)");
+    // No live GPS fix: show the fixed station position (configured mooring point, not a GPS reading)
+    $("gpsMain").className = "value sm";
+    $("gpsMain").textContent = DEPLOY_POINT[0].toFixed(5) + ", " + DEPLOY_POINT[1].toFixed(5);
+    $("gpsSub").textContent = X("Station position (fixed). Live GPS: no fix yet.", "ตำแหน่งสถานี (ตั้งค่าไว้) GPS สดยังไม่ได้ตำแหน่ง");
   }
 
   // wave height: shown only when the buoy reports a valid result (never invented)
@@ -603,8 +603,9 @@ function render(){
   // A number that the buoy computed but did NOT validate (status is not OK): shown dimmed, with the reason.
   const waveRaw = isNum(last.hs_m) && last.wave_status && last.wave_status !== "OK" && last.wave_status !== "NO_DATA";
   $("hs").textContent = (waveOk || waveRaw) ? last.hs_m.toFixed(2) : "--";
-  $("hs").style.opacity = waveRaw ? "0.55" : "";
+  $("hs").style.opacity = "";   // number only: no dimming, chip or note on the Hs card for an unverified value
   const wc = $("waveChip");
+  wc.style.display = ""; 
   if (!last.wave_status && (!("hs_m" in last) || last.hs_m === null)){
     wc.textContent = T("NO WAVE DATA"); wc.className = "chip";
     $("waveSub").textContent = T("The buoy has not sent wave results yet.");
@@ -612,8 +613,7 @@ function render(){
     wc.textContent = T("OK"); wc.className = "chip calm";
     $("waveSub").textContent = X("Peak period ", "คาบคลื่นหลัก ") + fmt(last.tp_s, 1, " s") + ".";
   } else if (waveRaw){
-    wc.textContent = T("NOT VERIFIED"); wc.className = "chip mod";
-    $("waveSub").textContent = X("Not verified, shown for information only. ", "ยังไม่ผ่านการตรวจสอบ แสดงเพื่อข้อมูลเท่านั้น ") + waveReason(last.wave_status);
+    wc.style.display = "none"; $("waveSub").textContent = "";   // show the number alone
   } else {
     wc.textContent = String(last.wave_status || "CHECK"); wc.className = "chip mod";
     $("waveSub").textContent = X("Reading not reliable right now (", "ค่าที่อ่านได้ยังไม่น่าเชื่อถือในขณะนี้ (") + (last.wave_status || "unknown") + ").";
