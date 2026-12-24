@@ -85,14 +85,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .tag.exp{background:var(--warn-soft);color:var(--warn)}
 .tag.sim{background:var(--warn-soft);color:var(--warn)}
 .tag.ai{background:var(--accent-soft);color:var(--accent-ink)}
-.alertbar{display:none;margin:0 0 14px;gap:8px;flex-direction:column}
-.alertbar.on{display:flex}
-.alert{display:flex;align-items:center;gap:12px;justify-content:space-between;border-radius:14px;padding:12px 16px;font-weight:600;font-size:.95rem;border:1px solid}
-.alert.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
-.alert.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
-.alert button{font:inherit;font-size:.8rem;border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
-.chk{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.92rem;cursor:pointer}
-.chk input{width:18px;height:18px;accent-color:var(--accent)}
 .chip{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:600;
   background:var(--chip-bg);color:var(--muted)}
 .chip.calm{background:var(--accent-soft);color:var(--accent-ink)}
@@ -275,7 +267,6 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
   </section>
 
   <div id="err"></div>
-  <div id="alertBar" class="alertbar" role="alert" aria-live="assertive"></div>
 
   <div id="viewHome">
   <!-- Key numbers -->
@@ -351,7 +342,6 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
       <div class="tile"><div class="lab">Humidity</div><div class="value"><span id="wxHum">--</span> <small>%</small></div></div>
       <div class="tile"><div class="lab">Pressure</div><div class="value"><span id="wxPres">--</span> <small>hPa</small></div></div>
     </div>
-    <div id="wxNote" class="note"></div>
   </section>
 
   <!-- AI forecast (reads the forecasts table) -->
@@ -393,18 +383,6 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
       <label class="field"><span>Try a wave height (m)</span><input id="setTry" type="number" inputmode="decimal" step="0.05" min="0" value="0.25"></label>
       <div class="field"><span>Result</span><div id="setTryRes"></div></div>
     </div>
-  </section>
-  <section class="card full" id="alertSet">
-    <h2 id="alH"></h2>
-    <p class="note" id="alNote"></p>
-    <label class="chk"><input type="checkbox" id="alOn"><span id="alOnT"></span></label>
-    <label class="chk"><input type="checkbox" id="alSea"><span id="alSeaT"></span></label>
-    <label class="chk"><input type="checkbox" id="alLost"><span id="alLostT"></span></label>
-    <label class="chk"><input type="checkbox" id="alFc"><span id="alFcT"></span></label>
-    <label class="chk"><input type="checkbox" id="alSound"><span id="alSoundT"></span></label>
-    <label class="chk"><input type="checkbox" id="alNotif"><span id="alNotifT"></span></label>
-    <div class="setrow"><button id="alTest" type="button"></button></div>
-    <div id="alMsg" class="note"></div>
   </section>
   </div>
 
@@ -597,7 +575,6 @@ function render(){
   if (age > OFFLINE_S)    setStatus("off",   T("Offline · last") + " " + when);
   else if (age > STALE_S) setStatus("stale", T("Stale · last") + " " + when);
   else                    setStatus("live",  T("Live") + " · " + when);
-  if (typeof checkAlerts === "function") checkAlerts();
 
   // motion + label (only when IMU data is valid)
   const imuOk = last.imu_valid === true && isNum(last.acc_std_mg);
@@ -705,25 +682,19 @@ function initMap(){
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, maxNativeZoom: 18
   }).addTo(map);
-  // Fixed station position (7.62575, 100.15906): drawn like the buoy marker, without a permanent label. It is the
-  // configured mooring position, not a GPS reading; a real GPS fix replaces it as soon as the buoy reports one.
-  deployMarker = L.circleMarker(DEPLOY_POINT, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
+  // No fixed pin: the map only shows the buoy once it reports a real GPS fix.
 }
 function updateMap(gpsOk){
   if (!map) return;
-  const depTxt = X("Deployment point (fixed, set by the team)", "จุดวางทุ่น (ตำแหน่งที่ตั้งไว้ ไม่ใช่ GPS)");
   const pts = rows.filter(r => r.gps_valid === true && isNum(r.lat) && isNum(r.lon)).map(r => [r.lat, r.lon]);
   $("mapMsg").style.display = "none";      // the fixed deployment point is always on the map, so no blocking message
   if (!pts.length){
     if (marker){ map.removeLayer(marker); marker = null; }
-    if (deployMarker && !map.hasLayer(deployMarker)) deployMarker.addTo(map);
     if (!deployCentered){ map.setView(DEPLOY_POINT, 16); deployCentered = true; }
-    $("mapSub").textContent = depTxt + " " + DEPLOY_POINT[0].toFixed(5) + ", " + DEPLOY_POINT[1].toFixed(5) + ". " +
-      X("No GPS fix yet, so the buoy's live position is not shown.", "ทุ่นยังไม่มีสัญญาณ GPS จึงยังไม่แสดงตำแหน่งจริงของทุ่น");
+    $("mapSub").textContent = "";
     return;
   }
   const p = pts[pts.length - 1];
-  if (deployMarker && map.hasLayer(deployMarker)) map.removeLayer(deployMarker);   // a real GPS position replaces the fixed one
   if (!marker) marker = L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#0f9d8a", fillOpacity: 1 }).addTo(map);
   else marker.setLatLng(p);
   if (!mapCentered){ map.setView(p, 16); mapCentered = true; }
@@ -750,7 +721,6 @@ function compass(deg){
   return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg / 22.5) % 16];
 }
 function renderWeather(c, lat, lon){
-  const atStation = lat === DEPLOY_POINT[0] && lon === DEPLOY_POINT[1];
   const n = (v, d) => isNum(v) ? v.toFixed(d) : "--";
   wxLast = [c, lat, lon];
   $("wxCond").textContent  = WX_CODES[c.weather_code] ? T(WX_CODES[c.weather_code]) : "--";
@@ -763,9 +733,6 @@ function renderWeather(c, lat, lon){
   $("wxRain").textContent  = n(c.precipitation, 1);
   $("wxHum").textContent   = n(c.relative_humidity_2m, 0);
   $("wxPres").textContent  = n(c.pressure_msl, 0);
-  const t = typeof c.time === "string" && c.time.length >= 16 ? c.time.slice(11, 16) : "";
-  $("wxNote").textContent = (atStation ? X("Weather model data for the station position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งสถานี (") : X("Weather model data for the buoy's position (", "ข้อมูลจากแบบจำลองสภาพอากาศ ณ ตำแหน่งของทุ่น (")) + lat.toFixed(3) + ", " + lon.toFixed(3) + ")" +
-    (t ? X(", local time ", " เวลาท้องถิ่น ") + t : "") + X(". Not measured by the buoy. Source: Open-Meteo.", " ไม่ได้วัดโดยทุ่น แหล่งข้อมูล: Open-Meteo");
 }
 function updateWeather(gpsOk, last){
   const card = $("wxCard");
@@ -990,7 +957,6 @@ function renderForecast(){
   $("fcSub").textContent = msg;
   $("fcSub").style.color = old ? cssVar("--warn") : "";
   drawForecast(show, old);
-  if (typeof checkAlerts === "function") checkAlerts();
 }
 function drawForecast(fresh, old){
   const { g, w, h } = prep($("fc"));
@@ -1031,119 +997,6 @@ async function tickForecast(){
   catch (e){ fcError = e.message; }
   renderForecast();
 }
-
-/* ---------- alerts (this page only: banner, sound, browser notification while the page is open) ---------- */
-const AL_KEY = "bb-alert";
-const AL = { on: true, sea: true, lost: true, fc: true, sound: false, notif: false };
-try { const sv = JSON.parse(localStorage.getItem(AL_KEY) || "null"); if (sv && typeof sv === "object") Object.assign(AL, sv); } catch (e) {}
-function saveAL(){ try { localStorage.setItem(AL_KEY, JSON.stringify(AL)); } catch (e) {} }
-let alSeen = {}, alAck = {}, alCtx = null, alKeys = [];
-function alAudio(){
-  try {
-    if (!alCtx) alCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (alCtx.state === "suspended") alCtx.resume();
-  } catch (e) {}
-}
-document.addEventListener("pointerdown", alAudio, { passive: true });
-function alBeep(sev){
-  if (!AL.sound || !alCtx) return;
-  const n = sev === "bad" ? 3 : 2;
-  for (let i = 0; i < n; i++){
-    const o = alCtx.createOscillator(), g = alCtx.createGain(), t = alCtx.currentTime + i * 0.32;
-    o.frequency.value = sev === "bad" ? 880 : 660; o.type = "sine";
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-    o.connect(g); g.connect(alCtx.destination); o.start(t); o.stop(t + 0.28);
-  }
-}
-function alNotify(a){
-  if (!AL.notif || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  try { new Notification("BlueBridge", { body: a.text, tag: a.key }); } catch (e) {}
-}
-function computeAlerts(){
-  const out = [];
-  if (!AL.on || !rows.length) return out;
-  const last = rows[rows.length - 1];
-  const age = (Date.now() - new Date(last.pc_time_utc).getTime()) / 1000;
-  const lvlName = h => h >= SEA_ROUGH_M ? X("HIGH RISK", "เสี่ยงสูง") : X("MEDIUM RISK", "เสี่ยงปานกลาง");
-  if (AL.lost && age > OFFLINE_S){
-    out.push({ key: "lost", sev: "warn", text: X("No data for " + Math.round(age / 60) + " min: the buoy or its link may be down.",
-      "ไม่มีข้อมูลเข้ามา " + Math.round(age / 60) + " นาที ทุ่นหรือการเชื่อมต่ออาจหลุด") });
-  }
-  if (AL.sea && age <= OFFLINE_S && last.wave_status === "OK" && isNum(last.hs_m) && last.hs_m >= SEA_MODERATE_M){
-    const bad = last.hs_m >= SEA_ROUGH_M;
-    out.push({ key: "sea", sev: bad ? "bad" : "warn", text: X("Sea condition: " + lvlName(last.hs_m) + " · wave height " + last.hs_m.toFixed(2) + " m.",
-      "สภาพทะเล: " + lvlName(last.hs_m) + " · ความสูงคลื่น " + last.hs_m.toFixed(2) + " ม.") });
-  }
-  if (AL.fc){
-    const f = latestForecast(fcRows);
-    if (f && (Date.now() - new Date(f.created).getTime()) / 3600e3 <= FORECAST_STALE_H){
-      let best = null;
-      [[1, f.h1], [3, f.h3]].forEach(([h, rec]) => {
-        if (rec && isNum(rec.hs_forecast_m) && rec.hs_forecast_m >= SEA_MODERATE_M && (!best || rec.hs_forecast_m > best.v)) best = { h, v: rec.hs_forecast_m };
-      });
-      if (best) out.push({ key: "fc", sev: best.v >= SEA_ROUGH_M ? "bad" : "warn",
-        text: X("AI forecast: " + best.v.toFixed(2) + " m in " + best.h + " h (" + lvlName(best.v) + ").",
-                "AI พยากรณ์: " + best.v.toFixed(2) + " ม. ใน " + best.h + " ชม. (" + lvlName(best.v) + ")") });
-    }
-  }
-  return out;
-}
-function checkAlerts(){
-  const list = computeAlerts(), keys = list.map(a => a.key + ":" + a.sev);
-  list.forEach(a => {
-    const sig = a.key + ":" + a.sev;
-    if (alSeen[a.key] !== sig){ alSeen[a.key] = sig; delete alAck[a.key]; alBeep(a.sev); alNotify(a); }
-  });
-  Object.keys(alSeen).forEach(k => { if (!list.some(a => a.key === k)){ delete alSeen[k]; delete alAck[k]; } });
-  const shown = list.filter(a => !alAck[a.key]);
-  const sig = shown.map(a => a.key + a.sev + a.text).join("|") + "|" + LANG;
-  const bar = $("alertBar");
-  if (bar.dataset.sig === sig) return;
-  bar.dataset.sig = sig;
-  bar.className = "alertbar" + (shown.length ? " on" : "");
-  bar.innerHTML = shown.map(a => '<div class="alert ' + a.sev + '"><span>' + esc(a.text) + '</span><button type="button" data-k="' + a.key + '">' + esc(X("Got it", "รับทราบ")) + '</button></div>').join("");
-  bar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { alAck[b.dataset.k] = true; bar.dataset.sig = ""; checkAlerts(); }));
-}
-function renderAlertSettings(){
-  $("alH").textContent = X("Alerts", "การแจ้งเตือน");
-  $("alNote").textContent = X("Alerts appear as a banner on every page. Sound and browser notifications work only while this page is open in a browser tab; they are saved in this browser only.",
-    "การแจ้งเตือนจะขึ้นเป็นแถบบนทุกหน้า เสียงและการแจ้งเตือนของเบราว์เซอร์ทำงานเฉพาะเมื่อเปิดหน้านี้ค้างไว้ในแท็บ และบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น");
-  const L = {
-    alOn: X("Turn alerts on", "เปิดการแจ้งเตือน"),
-    alSea: X("Sea condition is medium or high risk", "สภาพทะเลเสี่ยงปานกลางหรือสูง"),
-    alLost: X("Data is missing: no new reading for 10 minutes", "ข้อมูลขาดหาย: ไม่มีค่าใหม่เกิน 10 นาที"),
-    alFc: X("AI forecasts waves at or above the medium-risk limit", "AI พยากรณ์ว่าคลื่นจะถึงเกณฑ์เสี่ยงปานกลางขึ้นไป"),
-    alSound: X("Play a sound", "เล่นเสียงเตือน"),
-    alNotif: X("Browser notification", "แจ้งเตือนผ่านเบราว์เซอร์")
-  };
-  Object.keys(L).forEach(k => { $(k + "T").textContent = L[k]; });
-  $("alOn").checked = AL.on; $("alSea").checked = AL.sea; $("alLost").checked = AL.lost; $("alFc").checked = AL.fc;
-  $("alSound").checked = AL.sound; $("alNotif").checked = AL.notif;
-  $("alTest").textContent = X("Test the alert", "ทดสอบการแจ้งเตือน");
-}
-(function(){
-  const map = { alOn: "on", alSea: "sea", alLost: "lost", alFc: "fc", alSound: "sound" };
-  Object.keys(map).forEach(id => $(id).addEventListener("change", () => {
-    alAudio(); AL[map[id]] = $(id).checked; saveAL(); $("alertBar").dataset.sig = ""; checkAlerts();
-  }));
-  $("alNotif").addEventListener("change", async () => {
-    const box = $("alNotif");
-    if (!box.checked){ AL.notif = false; saveAL(); return; }
-    if (typeof Notification === "undefined"){ box.checked = false; $("alMsg").textContent = X("This browser does not support notifications.", "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน"); return; }
-    let perm = Notification.permission;
-    if (perm === "default"){ try { perm = await Notification.requestPermission(); } catch (e) {} }
-    AL.notif = perm === "granted"; box.checked = AL.notif; saveAL();
-    $("alMsg").textContent = AL.notif ? "" : X("Notifications are blocked. Allow them in the browser's site settings.", "การแจ้งเตือนถูกบล็อก ให้อนุญาตในการตั้งค่าเว็บไซต์ของเบราว์เซอร์");
-  });
-  $("alTest").addEventListener("click", () => {
-    alAudio();
-    const a = { key: "test", sev: "warn", text: X("Test alert: this is only a test.", "ทดสอบการแจ้งเตือน: นี่เป็นเพียงการทดสอบ") };
-    alBeep("warn"); alNotify(a);
-    const bar = $("alertBar"); bar.dataset.sig = "test"; bar.className = "alertbar on";
-    bar.innerHTML = '<div class="alert warn"><span>' + esc(a.text) + '</span><button type="button">' + esc(X("Got it", "รับทราบ")) + '</button></div>';
-    bar.querySelector("button").addEventListener("click", () => { bar.dataset.sig = ""; checkAlerts(); });
-  });
-})();
 
 /* ---------- polling ---------- */
 async function tick(){
@@ -1196,7 +1049,6 @@ setInterval(() => { if (rows.length) render(); }, 1000);   // keeps Live / Stale
 /* ===== Dashboard / History / Settings page switch (the header and the wave animation stay) ===== */
 function seaLevelOf(hs){ return hs < SEA_MODERATE_M ? ["CALM","calm","LOW RISK"] : (hs < SEA_ROUGH_M ? ["MODERATE","mod","MEDIUM RISK"] : ["ROUGH","rough","HIGH RISK"]); }
 function renderSettings(){
-  if (typeof renderAlertSettings === "function") renderAlertSettings();
   const a = SEA_MODERATE_M, b = SEA_ROUGH_M;
   const mod = $("setMod"), rough = $("setRough");
   if (document.activeElement !== mod) mod.value = a;
