@@ -177,6 +177,8 @@ html[data-theme="dark"] .themebtn .moon{opacity:0;transform:rotate(70deg) scale(
 .field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .field input.bad{border-color:var(--bad)}
 .bands{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.subin{font:inherit;font-size:1rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 14px;min-width:240px;flex:1;max-width:360px}
+.subin:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .setrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .setrow button{font:inherit;font-size:.84rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 14px;cursor:pointer}
 .setrow button:hover{border-color:var(--border-strong)}
@@ -361,6 +363,16 @@ html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s
     </div>
     <canvas id="fc"></canvas>
     <div id="fcSub" class="note">Loading forecast…</div>
+  </section>
+  <!-- Subscribe to e-mail alerts -->
+  <section class="card full" id="subCard">
+    <h2 id="subH"></h2>
+    <p class="note" id="subNote"></p>
+    <div class="setrow">
+      <input id="subEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" class="subin">
+      <button id="subBtn" type="button"></button>
+    </div>
+    <div id="subMsg" class="note"></div>
   </section>
   </div>
 
@@ -998,6 +1010,43 @@ async function tickForecast(){
   renderForecast();
 }
 
+/* ---------- e-mail alert subscription (stored in Supabase through two functions; the table itself is not readable) ---------- */
+function subText(){
+  $("subH").textContent = X("Get alerts by e-mail", "รับแจ้งเตือนทางอีเมล");
+  $("subNote").textContent = X("Enter your e-mail to be told when the sea condition or the AI forecast reaches medium or high risk.",
+    "ใส่อีเมลเพื่อรับแจ้งเมื่อสภาพทะเลหรือค่าพยากรณ์ของ AI ถึงระดับเสี่ยงปานกลางหรือสูง");
+  $("subEmail").placeholder = X("your@email.com", "อีเมลของคุณ");
+  $("subBtn").textContent = X("Subscribe", "สมัครรับแจ้งเตือน");
+}
+async function subRpc(fn, body){
+  const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+  if (SUPABASE_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SUPABASE_KEY;
+  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+}
+(function(){
+  subText();
+  $("subBtn").addEventListener("click", async () => {
+    const email = $("subEmail").value.trim(), msg = $("subMsg");
+    msg.style.color = "";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254){
+      msg.textContent = X("Please enter a valid e-mail address.", "กรุณาใส่อีเมลให้ถูกต้อง"); msg.style.color = "var(--bad)"; return;
+    }
+    $("subBtn").disabled = true;
+    try { await subRpc("subscribe", { p_email: email }); msg.textContent = X("Subscribed. You will get an e-mail when an alert happens.", "สมัครแล้ว คุณจะได้รับอีเมลเมื่อมีการแจ้งเตือน"); $("subEmail").value = ""; }
+    catch (e){ msg.textContent = X("Could not subscribe. Please try again later.", "สมัครไม่สำเร็จ กรุณาลองใหม่ภายหลัง"); msg.style.color = "var(--bad)"; }
+    $("subBtn").disabled = false;
+  });
+  // unsubscribe link from the e-mail: https://.../#unsubscribe=<token>
+  const m = /^#unsubscribe=([0-9a-fA-F-]{36})$/.exec(location.hash);
+  if (m){
+    subRpc("unsubscribe", { p_token: m[1] })
+      .then(() => { $("subMsg").textContent = X("You have been unsubscribed from e-mail alerts.", "ยกเลิกการรับแจ้งเตือนทางอีเมลแล้ว"); })
+      .catch(() => { $("subMsg").textContent = X("Could not unsubscribe. Please try again later.", "ยกเลิกไม่สำเร็จ กรุณาลองใหม่ภายหลัง"); $("subMsg").style.color = "var(--bad)"; });
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+})();
+
 /* ---------- polling ---------- */
 async function tick(){
   try {
@@ -1158,6 +1207,7 @@ function saveSea(mod, rough){
     try {
       if (rows.length) render();
       renderForecast();
+      subText();
       if (!document.getElementById("viewHistory").hidden) renderHistory();
       if (!document.getElementById("viewSettings").hidden) renderSettings();
       if (wxLast && !document.getElementById("wxCard").hidden) renderWeather(wxLast[0], wxLast[1], wxLast[2]);
